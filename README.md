@@ -44,7 +44,7 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 | `MAX_SKILLS` | `0`, `1`, `2`, ... | Topic skills the router may add. Default `3` |
 | `MAX_SKILL_CHARS` | number | Limit on the skills' text in one prompt; skills over it are not loaded. Default `300000`; lower it for models with a small context window |
 | `WAIT_MINUTES` | `0`, `0.1`, `0.5`, `1`, ... | Minutes to wait after the ticket is created, so files added in a first comment are included (`0.1` = 6 seconds). `0` = no wait. Manual Test never waits |
-| `MAX_ATTACHMENT_MB` | `0`, `1`, ... | Larger files are not downloaded. `0` = download nothing. Default `50` |
+| `MAX_ATTACHMENT_MB` | `0`, `1`, ... | Larger files are not downloaded. `0` = download nothing. Default `100`, Jira's upload limit: `GET /rest/api/2/attachment/meta` returns it as `uploadLimit` in bytes (104857600 = 100 MB) |
 | `MAX_IMAGES` | `0`, `1`, ... | Images shown to the model. `0` = none. Default `8` |
 | `MAX_COMMENTS` | `all` / `0` / `1` / `2` / ... | The reporter's comments the model sees, oldest first. `all` (or empty) = every one; `0` = the description only. Agents' comments are never included. When comments are left out, the model is told how many |
 
@@ -57,7 +57,7 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 
 To test, set `REPLY_PUBLICLY = false`: replies arrive as internal comments. Remove the labels from a ticket to run it again.
 
-**No n8n server settings are needed.** **Read Attachments** unpacks archives with its own code, so the workflow runs on an n8n instance where you can only edit workflows and credentials.
+**No n8n server settings are needed.** **Read Attachments** unpacks archives with its own code, so the workflow runs on an n8n instance where you can only edit workflows and credentials. It handles attachments up to Jira's 100 MB limit: archives are unpacked file by file while they stream, long files are cut to excerpts on the way, and the code pauses about once a second, because n8n stops a task runner that does not answer its heartbeat for 30 seconds. A 99.6 MB support diagnostics dump (572 MB unpacked, 3012 files) took 75 seconds in Read Attachments: about 60 to load the file from n8n's binary data, 15 to unpack and read it.
 
 **Credentials**
 
@@ -90,9 +90,9 @@ The n8n host must be able to reach `api.github.com`. If it cannot, mirror the re
 - The ticket description, and the reporter's comments as set by `MAX_COMMENTS` (with `WAIT_MINUTES`, often comments that only attach files). If comments are left out, the model is told how many, and asks for data without implying the customer did not send it.
 - The reporter's attachments, all of them, whatever `MAX_COMMENTS` is: Jira lists attachments per issue, not per comment. They are read before the skills are picked.
   - PNG, JPEG and WebP images are passed to the model as images.
-  - Text files, in UTF-8 or UTF-16, go into the prompt. Long files are cut to their start, their lines that mention errors or warnings, and their end.
-  - Archives (.tar.gz, .tgz, .tar, .gz, .zip, and archives inside them) show their file list, and the most useful text files in them are read: logs first, then files about versions, status and errors. Only the first 200 MB of an archive's unpacked content is read; the model is told when the list is incomplete.
-  - Two archives are told apart by file name. A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, which is read first. A support diagnostics dump has `sddump` in its name (customers may rename it, so `sddump` is matched anywhere in the name, in any case), and is always read. With the GUI's default ticks it also holds the latest crash report of each type, nested under `var/check_mk/crashes/`. Its `file_size.csv`, the list of every file in the site, is shown as a digest: the files and folders in `tmp/`, the files under `local/`, the most recently changed files under `etc/`, and the largest files.
+  - Text files, in UTF-8 or UTF-16, go into the prompt. Long files are cut to their start, their lines that mention errors or warnings, and their end. Error lines that differ only in numbers (timestamps, IDs) are shown once with their count, `[N similar lines]`, so a rare error is not crowded out by a frequent one.
+  - Archives (.tar.gz, .tgz, .tar, .gz, .zip, and archives inside them) show their file list, and the most useful text files in them are read: logs first, then files about versions, status and errors. Of files with the same name (such as `hosts.mk` in every folder), five are read in their turn and the rest only after all other files. Only the first 1000 MB of an archive's unpacked content is read; the model is told when the list is incomplete.
+  - Two archives are told apart by file name. A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, which is read first; the base64 `local_vars` in it (the crashed function's variables) are decoded and shown as a file of their own. A support diagnostics dump has `sddump` in its name (customers may rename it, so `sddump` is matched anywhere in the name, in any case), and is always read. With the GUI's default ticks it also holds the latest crash report of each type, nested under `var/check_mk/crashes/`. Its `file_size.csv`, the list of every file in the site, is shown as a digest: the files and folders in `tmp/`, the files under `local/`, the most recently changed files under `etc/`, and the largest files.
   - PDFs, other image formats, binaries, .xz/.bz2/.7z/.rar archives and files above `MAX_ATTACHMENT_MB` are listed by name, marked as not readable. The model never asks for them again.
 
 Nothing else goes in: no internal comments, no attachments added by agents, no other issues and no ticket history. Everything the limits leave out or cut is listed in the internal note.
@@ -114,14 +114,16 @@ Each line names the setting that caused it, as `NAME = value in Config` or `NAME
 | `MAX_COMMENT_CHARS` | Normalize Ticket | 15000 | Each comment; the rest is cut |
 | `MAX_ROUTER_REQUEST_CHARS` | Build Router Prompt | 15000 | Request text the router sees to pick skills (the reply model sees all of it) |
 | `MAX_IMAGE_MB` | Read Attachments | 7 | One image; Gemini rejects larger ones |
-| `MAX_TEXT_CHARS_TOTAL` | Read Attachments | 150000 | File content in the prompt, all attachments together |
-| `MAX_TEXT_CHARS_PER_FILE` | Read Attachments | 25000 | One text file or archive member; longer ones become excerpts (start, error lines, end) |
-| `MAX_TEXT_CHARS_PER_ARCHIVE` | Read Attachments | 60000 | One archive, its file list included |
-| `MAX_FILE_LIST_CHARS` | Read Attachments | 8000 | The file list of one archive |
-| `MAX_LISTED_FILES` | Read Attachments | 150 | Files shown in the file list of one archive |
-| `MAX_UNPACKED_MB` | Read Attachments | 200 | Unpacked size of one archive |
+| `MAX_TEXT_CHARS_TOTAL` | Read Attachments | 400000 | File content in the prompt, all attachments together (roughly 100k to 130k tokens) |
+| `MAX_TEXT_CHARS_PER_FILE` | Read Attachments | 40000 | One text file or archive member; longer ones become excerpts (start, error lines, end) |
+| `MAX_TEXT_CHARS_PER_ARCHIVE` | Read Attachments | 350000 | One archive, its file list included |
+| `MAX_FILE_LIST_CHARS` | Read Attachments | 30000 | The file list of one archive |
+| `MAX_LISTED_FILES` | Read Attachments | 500 | Files shown in the file list of one archive |
+| `MAX_UNPACKED_MB` | Read Attachments | 1000 | Unpacked size of one archive (a 100 MB dump of logs unpacks to about 600 to 800 MB) |
+| `MAX_KEPT_MB` | Read Attachments | 200 | File content held in memory while an archive is unpacked, before the most useful files are chosen |
+| `MAX_NESTED_ARCHIVE_MB` | Read Attachments | 50 | An archive inside an archive; larger ones are not unpacked |
 | `MAX_ARCHIVE_DEPTH` | Read Attachments | 2 | Archives inside archives: one level is unpacked, deeper ones are not |
-| `MAX_READ_SECONDS` | Read Attachments | 120 | Time for reading all attachments; n8n stops a Code node after 300 seconds |
+| `MAX_READ_SECONDS` | Read Attachments | 240 | Time Read Attachments spends loading and unpacking all attachments; n8n stops a Code node after 300 seconds |
 
 An example:
 
@@ -133,8 +135,8 @@ Messages:
 
 Attachments:
 - report.pdf (310 KB): not read, PDF text is not extracted.
-- web.log (251 KB): cut to an excerpt of 17729 of 256942 characters (start, error lines, end), MAX_TEXT_CHARS_PER_FILE = 25000 in Read Attachments.
-- big_dump.tar.gz (60.0 MB): not downloaded, larger than MAX_ATTACHMENT_MB = 50 in Config.
+- web.log (251 KB): cut to an excerpt of 28457 of 256942 characters (start, error lines, end), MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments.
+- sddump_prod-site.tar.gz (99.6 MB): support diagnostics dump (sddump), an archive, 3012 files, 515 read into the prompt (with the files of 2 nested archives); the file list shows 450 of 3012 files (MAX_FILE_LIST_CHARS = 30000 in Read Attachments); 7 files cut to an excerpt (start, error lines, end); 2497 more files that may hold text not read. Limits reached: MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments, MAX_TEXT_CHARS_PER_ARCHIVE = 350000 in Read Attachments.
 ```
 
 In Jira, setting names show in monospace and the part titles in bold. The comment body stores the prefix as `\[taa-internal-comment]`, because `[` starts a link in Jira markup; Jira displays it as `[taa-internal-comment]`, and a search for `taa-internal-comment` finds it.
