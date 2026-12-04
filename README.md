@@ -3,7 +3,8 @@
 An n8n workflow that answers **new** Jira Service Management tickets as a Checkmk consultant.
 It reads the ticket and the customer's attachments, loads the matching skills from the skills
 repository, has a model write the reply, checks it, and posts it to the ticket, publicly or as
-an internal comment.
+an internal comment. When something in the ticket did not reach the model, or was cut, it
+also posts an internal note that says what and why.
 
 The skills and their reply rules live in a separate repository,
 [`cmkcmkc/checkmk-troubleshoot-auto-assist`](https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist).
@@ -23,31 +24,31 @@ After importing, select your own credentials in the nodes listed under *Credenti
 
 The workflow answers **new tickets only**: one reply per ticket. Later comments from the customer are not answered.
 
-**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Fetch Skills Bundle → Build Router Prompt → Skill Router → Plan Attachments → Has Attachments? → Download Attachment → Read Attachments → Assemble Skill Context → Write Reply → Format Reply → Post Comment? → Post Reply → Add Labels.
+**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels.
 
 **Config node.** Every setting of the workflow is here; a note next to the node lists the same values.
 
 | Field | Values | Meaning |
 |---|---|---|
-| `issueKey` | expression, do not change | `{{ $json.body?.key \|\| ($json.body ? '' : 'SUP-30935') }}`: the issue from the Jira Automation body `key`; **Manual Test** uses `SUP-30935` (change the test issue here). **Get Issue** reads it with `{{ $('Config').first().json.issueKey }}` |
+| `issueKey` | expression, do not change | `{{ $json.body?.key \|\| ($json.body ? '' : 'SUP-12345') }}`: the issue from the Jira Automation body `key`; **Manual Test** uses the issue key at the end of the expression (change the test issue there). **Get Issue** reads it with `{{ $('Config').first().json.issueKey }}` |
 | `isManual` | expression, do not change | `true` when started by **Manual Test**: no waiting |
 | `JIRA_BASE_URL` | URL | Your Jira base URL |
 | `GITHUB_OWNER`, `GITHUB_REPO` | text | The skills repository |
 | `SKILLS_REF` | tag, branch or commit | Which version of the skills: a tag for production, `main` for testing |
 | `SKILLS_BUNDLE_PATH` | path | `dist/skills_bundle.json`; do not change |
-| `COMMENT_MODE` | `servicedesk` / any other value, e.g. `plain` | `servicedesk`: Jira Service Management API (`/rest/servicedeskapi/request/{key}/comment`), public or internal comments. Other: plain Jira API (`/rest/api/2/issue/{key}/comment`), public comments only; with `REPLY_PUBLICLY = false` nothing is posted |
+| `COMMENT_MODE` | `servicedesk` / any other value, e.g. `plain` | `servicedesk`: Jira Service Management API (`/rest/servicedeskapi/request/{key}/comment`), public or internal comments. Other: plain Jira API (`/rest/api/2/issue/{key}/comment`), public comments only; with `REPLY_PUBLICLY = false` nothing is posted, and the internal note never is |
 | `REPLY_PUBLICLY` | `true` / `false` | `true`: the reply is a public comment for the customer. `false`: an internal comment, for an agent to review and send |
 | `PUBLIC_REPLY_LABEL` | label, no spaces | Added after a public reply. Default `taa-replied-publicly` |
 | `HANDOFF_LABEL` | label, no spaces | Added when an agent must reply: an internal reply, a model handoff or a failed check. Default `taa-needs-agent` |
 | `ALWAYS_SKILLS` | skill names, comma-separated | Loaded for every ticket. Default `cmk-consultant-reply,cmk-diagnostics-request,cmk-data-gathering,cmk-attachments,cmk-version-lifecycle` |
 | `MAX_SKILLS` | `0`, `1`, `2`, ... | Topic skills the router may add. Default `3` |
-| `MAX_CONTEXT_CHARS` | number | Limit on skill text in one prompt. Default `300000`; lower it for models with a small context window |
-| `WAIT_MINUTES` | `0`, `1`, `2`, ... | Minutes to wait after the ticket is created, so files added in a first comment are included. `0` = no wait. Manual Test never waits |
+| `MAX_SKILL_CHARS` | number | Limit on the skills' text in one prompt; skills over it are not loaded. Default `300000`; lower it for models with a small context window |
+| `WAIT_MINUTES` | `0`, `0.1`, `0.5`, `1`, ... | Minutes to wait after the ticket is created, so files added in a first comment are included (`0.1` = 6 seconds). `0` = no wait. Manual Test never waits |
 | `MAX_ATTACHMENT_MB` | `0`, `1`, ... | Larger files are not downloaded. `0` = download nothing. Default `50` |
 | `MAX_IMAGES` | `0`, `1`, ... | Images shown to the model. `0` = none. Default `8` |
 | `MAX_COMMENTS` | `all` / `0` / `1` / `2` / ... | The reporter's comments the model sees, oldest first. `all` (or empty) = every one; `0` = the description only. Agents' comments are never included. When comments are left out, the model is told how many |
 
-**Reply and labels.** **Format Reply** checks the reply, converts it for Jira and outputs `postComment` (post a comment or not), `labels` (which labels to add) and `problems` (why nothing was posted). **Post Comment?** checks `postComment`: if true, **Post Reply** and then **Add Labels**; if false, straight to **Add Labels**. Add Labels always runs, so every processed ticket gets a label.
+**Reply, note and labels.** **Format Reply** checks the reply, converts it for Jira and outputs `postReply` (post the reply or not), `postNote` (post the internal note or not, see *Internal note*), `labels` (which labels to add) and `problems` (why the reply was not posted). Then **Post Reply?** → **Post Reply** → **Post Note?** → **Post Note** → **Add Labels**; a false branch skips the next node. Add Labels always runs, so every processed ticket gets a label.
 
 | Reply | `REPLY_PUBLICLY = true` | `REPLY_PUBLICLY = false` |
 |---|---|---|
@@ -64,7 +65,7 @@ To test, set `REPLY_PUBLICLY = false`: replies arrive as internal comments. Remo
 |---|---|
 | Jira Automation | n8n *Header Auth* credential: a header name and a long random value, the same as in the Automation rule |
 | Get Issue | Jira Server/DC PAT |
-| Download Attachment, Post Reply, Add Labels | HTTP Bearer Auth with a Jira PAT (the bot account; it must be an agent on the service desk) |
+| Download Attachment, Post Reply, Post Note, Add Labels | HTTP Bearer Auth with a Jira PAT (the bot account; it must be an agent on the service desk) |
 | Fetch Skills Bundle | n8n *GitHub API* credential with a fine-grained token: read-only *Contents* on the skills repo |
 | Vertex Router Model, Vertex Answer Model | The credential of the LLM vendor you chose for each node |
 
@@ -87,18 +88,77 @@ The n8n host must be able to reach `api.github.com`. If it cannot, mirror the re
 ## What the model sees
 
 - The ticket description, and the reporter's comments as set by `MAX_COMMENTS` (with `WAIT_MINUTES`, often comments that only attach files). If comments are left out, the model is told how many, and asks for data without implying the customer did not send it.
-- The reporter's attachments, all of them, whatever `MAX_COMMENTS` is: Jira lists attachments per issue, not per comment.
+- The reporter's attachments, all of them, whatever `MAX_COMMENTS` is: Jira lists attachments per issue, not per comment. They are read before the skills are picked.
   - PNG, JPEG and WebP images are passed to the model as images.
   - Text files, in UTF-8 or UTF-16, go into the prompt. Long files are cut to their start, their lines that mention errors or warnings, and their end.
   - Archives (.tar.gz, .tgz, .tar, .gz, .zip, and archives inside them) show their file list, and the most useful text files in them are read: logs first, then files about versions, status and errors. Only the first 200 MB of an archive's unpacked content is read; the model is told when the list is incomplete.
-  - Two archives are told apart by file name. A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, which is read first. A support diagnostics dump has `sddump` in its name (customers may rename it, so `sddump` is matched anywhere in the name, in any case). With the GUI's default ticks it also holds the latest crash report of each type, nested under `var/check_mk/crashes/`. Its `file_size.csv`, the list of every file in the site, is shown as a digest: the files and folders in `tmp/`, the files under `local/`, the most recently changed files under `etc/`, and the largest files.
+  - Two archives are told apart by file name. A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, which is read first. A support diagnostics dump has `sddump` in its name (customers may rename it, so `sddump` is matched anywhere in the name, in any case), and is always read. With the GUI's default ticks it also holds the latest crash report of each type, nested under `var/check_mk/crashes/`. Its `file_size.csv`, the list of every file in the site, is shown as a digest: the files and folders in `tmp/`, the files under `local/`, the most recently changed files under `etc/`, and the largest files.
   - PDFs, other image formats, binaries, .xz/.bz2/.7z/.rar archives and files above `MAX_ATTACHMENT_MB` are listed by name, marked as not readable. The model never asks for them again.
 
-Nothing else goes in: no internal comments, no attachments added by agents, no other issues and no ticket history.
+Nothing else goes in: no internal comments, no attachments added by agents, no other issues and no ticket history. Everything the limits leave out or cut is listed in the internal note.
 
-## Problem statement before the support diagnostics dump
+## Internal note
 
-A support diagnostics dump is analyzed only against a clear problem statement. The **Skill Router** checks the title, description and the reporter's comments for what happens, where and in which environment, since when, how to reproduce it and what was expected. If the statement is not clear and an sddump is attached, **Plan Attachments** does not download the dump, and the reply confirms that we received it and asks only for the missing parts of the problem statement, with no other data request. If the router returns no verdict, the statement counts as clear. The same rule is in `cmk-diagnostics-request`, so it also applies outside n8n.
+When something in the ticket did not reach the model, or reached it only in part, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]` and has up to four parts:
+
+- **Messages**: comments left out by `MAX_COMMENTS` or because another user wrote them, and a description or comment cut to its first characters.
+- **Attachments**: files not downloaded, not read or not shown, and archives or logs read only in part.
+- **Skills**: skills the router picked but that were not loaded, and a request too long for the router to see whole.
+- **Reply**: why the reply was not posted (a handoff or a failed check).
+
+Each line names the setting that caused it, as `NAME = value in Config` or `NAME = value in <node>`. Config fields are in the table above; the other limits are constants at the top of the named Code node:
+
+| Constant | Node | Value | What it limits |
+|---|---|---|---|
+| `MAX_DESCRIPTION_CHARS` | Normalize Ticket | 30000 | The description; the rest is cut |
+| `MAX_COMMENT_CHARS` | Normalize Ticket | 15000 | Each comment; the rest is cut |
+| `MAX_ROUTER_REQUEST_CHARS` | Build Router Prompt | 15000 | Request text the router sees to pick skills (the reply model sees all of it) |
+| `MAX_IMAGE_MB` | Read Attachments | 7 | One image; Gemini rejects larger ones |
+| `MAX_TEXT_CHARS_TOTAL` | Read Attachments | 150000 | File content in the prompt, all attachments together |
+| `MAX_TEXT_CHARS_PER_FILE` | Read Attachments | 25000 | One text file or archive member; longer ones become excerpts (start, error lines, end) |
+| `MAX_TEXT_CHARS_PER_ARCHIVE` | Read Attachments | 60000 | One archive, its file list included |
+| `MAX_FILE_LIST_CHARS` | Read Attachments | 8000 | The file list of one archive |
+| `MAX_LISTED_FILES` | Read Attachments | 150 | Files shown in the file list of one archive |
+| `MAX_UNPACKED_MB` | Read Attachments | 200 | Unpacked size of one archive |
+| `MAX_ARCHIVE_DEPTH` | Read Attachments | 2 | Archives inside archives: one level is unpacked, deeper ones are not |
+| `MAX_READ_SECONDS` | Read Attachments | 120 | Time for reading all attachments; n8n stops a Code node after 300 seconds |
+
+An example:
+
+```
+[taa-internal-comment] Not everything in this ticket reached the AI reply. Check these items before you rely on it. Each setting is a field in Config or a constant at the top of the node named with it.
+
+Messages:
+- 1 later comment of the reporter: not used (MAX_COMMENTS = 1 in Config).
+
+Attachments:
+- report.pdf (310 KB): not read, PDF text is not extracted.
+- web.log (251 KB): cut to an excerpt of 17729 of 256942 characters (start, error lines, end), MAX_TEXT_CHARS_PER_FILE = 25000 in Read Attachments.
+- big_dump.tar.gz (60.0 MB): not downloaded, larger than MAX_ATTACHMENT_MB = 50 in Config.
+```
+
+In Jira, setting names show in monospace and the part titles in bold. The comment body stores the prefix as `\[taa-internal-comment]`, because `[` starts a link in Jira markup; Jira displays it as `[taa-internal-comment]`, and a search for `taa-internal-comment` finds it.
+
+The note is posted only when there is something to list, and only with `COMMENT_MODE = servicedesk`: the plain Jira API has no internal comments. Each node collects its lines in a `notProcessed` output field; **Format Reply** puts them together.
+
+### Limitation: requests raised on behalf of a customer
+
+**Normalize Ticket** decides what belongs to the customer by author: it keeps only comments and attachments whose author is the issue's reporter.
+
+When an agent raises a request on behalf of a customer (for example from an email or a phone call), the customer is the reporter, but Jira records the agent as the author of everything added during creation:
+
+- the attachments uploaded in the create form,
+- the comment that Service Desk adds at creation to show those attachments (it contains only Jira attachment markup such as `[^file.tar.gz]` and `!image.png|thumbnail!`).
+
+The workflow therefore drops all of them. The model sees the description only, reports no attachments, and may ask for files that are already on the ticket. `MAX_COMMENTS` does not help, because the creation comment is not by the reporter either.
+
+Tickets the customer creates in the portal or by email are not affected.
+
+**How to recognize it.** The internal note lists each of those attachments as "not used, added by <agent>, not by the reporter". In the **Get Issue** output, `fields.reporter.name` differs from `fields.creator.name`, and the `author.name` of the attachments is the creator.
+
+**Possible fix (not applied).** In **Normalize Ticket**, also accept comments and attachments whose author is the issue's creator, when they were added within about a minute of the issue's `created` time. Anything an agent adds later, such as files in internal comments, stays excluded. Jira writes timestamps with a `+0100` offset, so convert it to `+01:00` before `Date.parse`.
+
+Until then, test with tickets the reporter creates, or attach the files as the reporter.
 
 ## Duplicate protection and handoff
 
@@ -125,7 +185,7 @@ Scripts inside skills (`.py`, `.sh`) are not executed. The bundle lists them, an
 - The workflow takes the reply rules from `cmk-consultant-reply` in the bundle (the same text
   as `dist/system_prompt.md`) and puts them first in the answer model's system prompt; the
   selected skills follow.
-- Set `MAX_CONTEXT_CHARS` to fit the answer model's context window, and use an answer model
+- Set `MAX_SKILL_CHARS` to fit the answer model's context window, and use an answer model
   that reads images: screenshots reach it as images.
 - Gemini 3 models: keep the temperature at 1, as Google recommends. Other models: use a low
   temperature (0 to 0.3) for the answer model, and 0 for the router.
@@ -155,5 +215,6 @@ Find the row with the label's hash; its commit holds the skills that wrote the r
 ## Later stages
 
 - **Follow-up comments.** Answer later customer comments with a second rule on *Issue commented*. The workflow then also needs public-comment filtering and a check that the bot never answers itself.
+- **Requests raised on behalf of a customer.** Include the creator's attachments and creation comment (see *Limitation: requests raised on behalf of a customer*).
 - **PDFs.** Extract their text, for example with n8n's *Extract from File* node, and add it to **Read Attachments**.
 - **Quality loop.** Have agents rate posted replies, for example with a label `ai-reply-good` or `ai-reply-bad`, and review the bad ones alongside the recorded skills hash to see which skill needs work.
