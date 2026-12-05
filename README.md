@@ -9,7 +9,9 @@ also posts an internal note that says what and why.
 The skills and their reply rules live in a separate repository,
 [`cmkcmkc/checkmk-troubleshoot-auto-assist`](https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist).
 This workflow reads that repository's `dist/skills_bundle.json` at a tag (`SKILLS_REF`); change
-the skills there, not here.
+the skills there, not here. The same repository gives chat users the skill
+`checkmk-troubleshoot-auto-assist`, to import into Claude, ChatGPT, Gemini or a self-hosted
+LLM: see *Skills: one repository, two uses*.
 
 ```
 checkmk-taa-n8n/
@@ -19,6 +21,54 @@ checkmk-taa-n8n/
 
 The workflow file holds only references to n8n credentials (their IDs and names), no secrets.
 After importing, select your own credentials in the nodes listed under *Credentials*.
+
+## Skills: one repository, two uses
+
+The skills repository builds two outputs from the same source on every change. Both carry the
+same reply rules, topics and `content_hash`:
+
+| | This workflow | Chat users |
+|---|---|---|
+| File | `dist/skills_bundle.json`, read at `SKILLS_REF` on every run | `checkmk-troubleshoot-auto-assist.zip` (one skill), or `checkmk-troubleshoot-auto-assist.md` with `system_prompt.md`, from the release page |
+| Where | n8n | Claude, ChatGPT, Gemini, a self-hosted LLM: imported once per release |
+| Reply rules | First in the system prompt, always | In the skill's SKILL.md, used whenever the skill is |
+| Topics | The router picks up to `MAX_SKILLS` by description | The model picks them from the topic list in SKILL.md |
+| Skills for every ticket | `always_skills` from the bundle (`package.yml` in the skills repository) | The same list |
+| How a request arrives | Stated by **Assemble Skill Context** (*How this request reaches you*): a Jira ticket, attachments as excerpts, `NO_REPLY` | The person chatting: the customer, or an engineer who pastes a ticket |
+| Version | `SKILLS_REF`; label `taa-skills-<hash>` on the ticket | The downloaded release; the version line at the top of SKILL.md shows the hash |
+| Update | Set `SKILLS_REF` to the new tag | Download the new zip, replace the skill |
+
+So that both keep working:
+
+- Change skill text only in the skills repository, and keep n8n out of it: chat users get the
+  same text. Instructions only for this workflow belong in **Assemble Skill Context**.
+- Change the list of skills for every ticket only in `package.yml` of the skills repository
+  (its README, *Skills for every request*), then release and set `SKILLS_REF`. Only for a
+  test, a Config field `ALWAYS_SKILLS` (comma-separated skill names) overrides that list in
+  this workflow; remove it after the test.
+- Release with a `skills-v*` tag: this workflow reads the bundle at the tag, and chat users
+  get the zip from its release page. A `draft-v*` tag has no release page; use it to test this
+  workflow first.
+- Before a release, test both: this workflow with `REPLY_PUBLICLY = false` on a few test
+  tickets, and the zip in one chat app (skills repository README, *Use in a chat app*).
+
+**Check that the skills are used in n8n:**
+
+1. The ticket has the label `taa-skills-<hash>`: the bundle with that `content_hash` was
+   loaded.
+2. In the execution, the output of **Assemble Skill Context**: `pickedSkills` lists the loaded
+   skills (the router's topic skills first, then those for every ticket), `alwaysFrom` says
+   where that list came from (`skills bundle always_skills`; `Config ALWAYS_SKILLS` during a test override), and
+   `routerReason` says why the router picked its topics.
+3. The internal note's *Skills* part lists skills that were picked but not loaded, and says so
+   when no skill was loaded for every ticket.
+4. If **Fetch Skills Bundle** fails, `SKILLS_REF` does not exist in the skills repository or
+   the GitHub credential has no access.
+
+**Check the chat skill:** import the zip of the same tag into a chat app (steps in the skills
+repository README) and ask "Which skill and version do you use for Checkmk requests?". It
+names `checkmk-troubleshoot-auto-assist` and a hash; the same hash as in a ticket's
+`taa-skills-<hash>` label means the same skills as this workflow.
 
 ## Setup
 
@@ -34,13 +84,12 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 | `isManual` | expression, do not change | `true` when started by **Manual Test**: no waiting |
 | `JIRA_BASE_URL` | URL | Your Jira base URL |
 | `GITHUB_OWNER`, `GITHUB_REPO` | text | The skills repository |
-| `SKILLS_REF` | tag, branch or commit | Which version of the skills: a tag for production, `main` for testing |
+| `SKILLS_REF` | tag, branch or commit | Which version of the skills: a `skills-v*` tag for production, a `draft-v*` tag, branch or `main` for testing |
 | `SKILLS_BUNDLE_PATH` | path | `dist/skills_bundle.json`; do not change |
 | `COMMENT_MODE` | `servicedesk` / any other value, e.g. `plain` | `servicedesk`: Jira Service Management API (`/rest/servicedeskapi/request/{key}/comment`), public or internal comments. Other: plain Jira API (`/rest/api/2/issue/{key}/comment`), public comments only; with `REPLY_PUBLICLY = false` nothing is posted, and the internal note never is |
 | `REPLY_PUBLICLY` | `true` / `false` | `true`: the reply is a public comment for the customer. `false`: an internal comment, for an agent to review and send |
 | `PUBLIC_REPLY_LABEL` | label, no spaces | Added after a public reply. Default `taa-replied-publicly` |
 | `HANDOFF_LABEL` | label, no spaces | Added when an agent must reply: an internal reply, a model handoff or a failed check. Default `taa-needs-agent` |
-| `ALWAYS_SKILLS` | skill names, comma-separated | Loaded for every ticket. Default `cmk-consultant-reply,cmk-diagnostics-request,cmk-data-gathering,cmk-attachments,cmk-version-lifecycle` |
 | `MAX_SKILLS` | `0`, `1`, `2`, ... | Topic skills the router may add. Default `3` |
 | `MAX_SKILL_CHARS` | number | Limit on the skills' text in one prompt; skills over it are not loaded. Default `300000`; lower it for models with a small context window |
 | `WAIT_MINUTES` | `0`, `0.1`, `0.5`, `1`, ... | Minutes to wait after the ticket is created, so files added in a first comment are included (`0.1` = 6 seconds). `0` = no wait. Manual Test never waits |
@@ -57,7 +106,7 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 
 To test, set `REPLY_PUBLICLY = false`: replies arrive as internal comments. Remove the labels from a ticket to run it again.
 
-**No n8n server settings are needed.** **Read Attachments** unpacks archives with its own code, so the workflow runs on an n8n instance where you can only edit workflows and credentials. It handles attachments up to Jira's 100 MB limit: archives are unpacked file by file while they stream, long files are cut to excerpts on the way, and the code pauses about once a second, because n8n stops a task runner that does not answer its heartbeat for 30 seconds. A 99.6 MB support diagnostics dump (572 MB unpacked, 3012 files) took 75 seconds in Read Attachments: about 60 to load the file from n8n's binary data, 15 to unpack and read it.
+**No n8n server settings are needed.** **Read Attachments** unpacks archives with its own code, so the workflow runs on an n8n instance where you can only edit workflows and credentials. It handles attachments up to Jira's 100 MB limit: archives are unpacked file by file while they stream, long files are cut to excerpts on the way, and the code pauses about once a second, because n8n stops a task runner that does not answer its heartbeat for 30 seconds. A 99.6 MB support diagnostics dump (572 MB unpacked, 3012 files) took 75 seconds in Read Attachments: about 60 to load the file from n8n's binary data, 15 to unpack and read it. Two dumps of a distributed setup (one 1.29 GB unpacked, one 58 MB) took 85 seconds together.
 
 **Credentials**
 
@@ -90,8 +139,9 @@ The n8n host must be able to reach `api.github.com`. If it cannot, mirror the re
 - The ticket description, and the reporter's comments as set by `MAX_COMMENTS` (with `WAIT_MINUTES`, often comments that only attach files). If comments are left out, the model is told how many, and asks for data without implying the customer did not send it.
 - The reporter's attachments, all of them, whatever `MAX_COMMENTS` is: Jira lists attachments per issue, not per comment. They are read before the skills are picked.
   - PNG, JPEG and WebP images are passed to the model as images.
-  - Text files, in UTF-8 or UTF-16, go into the prompt. Long files are cut to their start, their lines that mention errors or warnings, and their end. Error lines that differ only in numbers (timestamps, IDs) are shown once with their count, `[N similar lines]`, so a rare error is not crowded out by a frequent one.
-  - Archives (.tar.gz, .tgz, .tar, .gz, .zip, and archives inside them) show their file list, and the most useful text files in them are read: logs first, then files about versions, status and errors. Of files with the same name (such as `hosts.mk` in every folder), five are read in their turn and the rest only after all other files. Only the first 1000 MB of an archive's unpacked content is read; the model is told when the list is incomplete.
+  - Text files, in UTF-8 or UTF-16, go into the prompt. Long files are cut to excerpts: their end, their lines that mention errors or warnings, and their start. Error lines that differ only in numbers (timestamps, IDs) are shown once, at their first appearance, with their count and the time of the last one: `[N similar lines, last at 2026-11-11 17:10:52]`. The model sees when an error started and whether it still happens, and a rare error is not crowded out by a frequent one.
+  - Archives (.tar.gz, .tgz, .tar, .gz, .zip, and archives inside them) show their file list, and the most useful text files in them are read: logs first, then files about versions, status and errors. Of files with the same name (such as `hosts.mk` in every folder), five are read in their turn and the rest only after all other files. Only the first 4000 MB of an archive's unpacked content is read; the model is told when the list is incomplete. A file that unpacking stopped inside is marked in the file list, in its own note and in the internal note, so its last lines are not taken for the end of the file.
+  - Each attachment gets an equal share of `MAX_TEXT_CHARS_TOTAL`; what one does not need goes to the others, so a second dump (a remote site, for example) is not left without room by the first. Within an attachment the room is given in this order: the file list; key files (crash.info, file_size.csv, version and site files); the file lists of nested archives; the last 8000 characters of each current log; the error lines of current logs; rotated logs (`.1`, `-20261101`): their error lines and their end; other files that fit whole; more of each log's end; other files as excerpts; the start of each log.
   - Two archives are told apart by file name. A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, which is read first; the base64 `local_vars` in it (the crashed function's variables) are decoded and shown as a file of their own. A support diagnostics dump has `sddump` in its name (customers may rename it, so `sddump` is matched anywhere in the name, in any case), and is always read. With the GUI's default ticks it also holds the latest crash report of each type, nested under `var/check_mk/crashes/`. Its `file_size.csv`, the list of every file in the site, is shown as a digest: the files and folders in `tmp/`, the files under `local/`, the most recently changed files under `etc/`, and the largest files.
   - PDFs, other image formats, binaries, .xz/.bz2/.7z/.rar archives and files above `MAX_ATTACHMENT_MB` are listed by name, marked as not readable. The model never asks for them again.
 
@@ -114,12 +164,12 @@ Each line names the setting that caused it, as `NAME = value in Config` or `NAME
 | `MAX_COMMENT_CHARS` | Normalize Ticket | 15000 | Each comment; the rest is cut |
 | `MAX_ROUTER_REQUEST_CHARS` | Build Router Prompt | 15000 | Request text the router sees to pick skills (the reply model sees all of it) |
 | `MAX_IMAGE_MB` | Read Attachments | 7 | One image; Gemini rejects larger ones |
-| `MAX_TEXT_CHARS_TOTAL` | Read Attachments | 400000 | File content in the prompt, all attachments together (roughly 100k to 130k tokens) |
-| `MAX_TEXT_CHARS_PER_FILE` | Read Attachments | 40000 | One text file or archive member; longer ones become excerpts (start, error lines, end) |
-| `MAX_TEXT_CHARS_PER_ARCHIVE` | Read Attachments | 350000 | One archive, its file list included |
+| `MAX_TEXT_CHARS_TOTAL` | Read Attachments | 600000 | File content in the prompt, all attachments together (roughly 150k to 200k tokens), shared equally between the attachments |
+| `MAX_TEXT_CHARS_PER_FILE` | Read Attachments | 40000 | One text file or archive member; longer ones become excerpts. A log: up to half for its end, 30% for error lines, 20% for its start |
+| `MAX_TEXT_CHARS_PER_ARCHIVE` | Read Attachments | 350000 | One archive, its file list included, even when it is the only attachment |
 | `MAX_FILE_LIST_CHARS` | Read Attachments | 30000 | The file list of one archive |
 | `MAX_LISTED_FILES` | Read Attachments | 500 | Files shown in the file list of one archive |
-| `MAX_UNPACKED_MB` | Read Attachments | 1000 | Unpacked size of one archive (a 100 MB dump of logs unpacks to about 600 to 800 MB) |
+| `MAX_UNPACKED_MB` | Read Attachments | 4000 | Unpacked size of one archive (a 100 MB dump unpacks to 0.6 to 1.5 GB). A file cut off by it is marked as cut off |
 | `MAX_KEPT_MB` | Read Attachments | 200 | File content held in memory while an archive is unpacked, before the most useful files are chosen |
 | `MAX_NESTED_ARCHIVE_MB` | Read Attachments | 50 | An archive inside an archive; larger ones are not unpacked |
 | `MAX_ARCHIVE_DEPTH` | Read Attachments | 2 | Archives inside archives: one level is unpacked, deeper ones are not |
@@ -128,15 +178,15 @@ Each line names the setting that caused it, as `NAME = value in Config` or `NAME
 An example:
 
 ```
-[taa-internal-comment] Not everything in this ticket reached the AI reply. Check these items before you rely on it. Each setting is a field in Config or a constant at the top of the node named with it.
+[taa-internal-comment] Not everything in this ticket reached the AI reply. Below is note from AI, what it might miss:
 
 Messages:
 - 1 later comment of the reporter: not used (MAX_COMMENTS = 1 in Config).
 
 Attachments:
 - report.pdf (310 KB): not read, PDF text is not extracted.
-- web.log (251 KB): cut to an excerpt of 28457 of 256942 characters (start, error lines, end), MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments.
-- sddump_prod-site.tar.gz (99.6 MB): support diagnostics dump (sddump), an archive, 3012 files, 515 read into the prompt (with the files of 2 nested archives); the file list shows 450 of 3012 files (MAX_FILE_LIST_CHARS = 30000 in Read Attachments); 7 files cut to an excerpt (start, error lines, end); 2497 more files that may hold text not read. Limits reached: MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments, MAX_TEXT_CHARS_PER_ARCHIVE = 350000 in Read Attachments.
+- web.log (251 KB): shown in part, 28443 of 256942 characters (the end first, then error lines, then the start, as room allowed). Limits reached: MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments.
+- sddump_master_site.tar.gz (93.4 MB): support diagnostics dump (sddump), an archive, 243 files, 240 read into the prompt; 16 files shown in part (logs: the end first, then error lines, then the start, as room allowed; other files: start, error lines, end); 3 more files that may hold text not read; file_size.csv shown as a digest (tmp/, local/, recently changed files in etc/, largest files). Limits reached: MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments, MAX_TEXT_CHARS_PER_ARCHIVE = 350000 in Read Attachments.
 ```
 
 In Jira, setting names show in monospace and the part titles in bold. The comment body stores the prefix as `\[taa-internal-comment]`, because `[` starts a link in Jira markup; Jira displays it as `[taa-internal-comment]`, and a search for `taa-internal-comment` finds it.
@@ -172,7 +222,7 @@ Until then, test with tickets the reporter creates, or attach the files as the r
 
 Most models do not understand skill folders, so the workflow reproduces progressive disclosure in two steps:
 
-1. **Router.** The skills in `ALWAYS_SKILLS` (the reply rules with their examples, the dump and data-request policy, the data-gathering commands, attachment handling and version lifecycle) are always loaded. The router model sees only the name and description of the other skills and picks up to `MAX_SKILLS` topic skills. Use a cheap, fast model here.
+1. **Router.** The skills for every ticket are always loaded: the bundle's `always_skills`, set in `package.yml` of the skills repository (the reply rules with their examples, the dump and data-request policy, the data-gathering commands, attachment handling and version lifecycle). The router model sees only the name and description of the other skills and picks up to `MAX_SKILLS` topic skills. Use a cheap, fast model here.
 2. **Answer.** The reply rules go first in the answer model's system prompt, once. Then come the full `SKILL.md` of the topic skills and the always-loaded skills, each without its copy of the rules, plus any files that SKILL.md mentions by path or file name.
 
 The router chooses by each skill's `description`, so how well it picks depends on the descriptions in the skills repository.
@@ -184,8 +234,8 @@ Scripts inside skills (`.py`, `.sh`) are not executed. The bundle lists them, an
 - The router model sees only each skill's name and description; the answer model gets the
   selected skills. Both are set in their own nodes and can be switched independently, to any
   vendor n8n supports. The skills stay the same.
-- The workflow takes the reply rules from `cmk-consultant-reply` in the bundle (the same text
-  as `dist/system_prompt.md`) and puts them first in the answer model's system prompt; the
+- The workflow takes the reply rules from `cmk-consultant-reply` in the bundle (newer bundles
+  also hold them as `reply_rules`) and puts them first in the answer model's system prompt; the
   selected skills follow.
 - Set `MAX_SKILL_CHARS` to fit the answer model's context window, and use an answer model
   that reads images: screenshots reach it as images.
@@ -193,19 +243,26 @@ Scripts inside skills (`.py`, `.sh`) are not executed. The bundle lists them, an
   temperature (0 to 0.3) for the answer model, and 0 for the router.
 - Before a new model answers customers, run it with `REPLY_PUBLICLY = false` against a few test
   tickets and check its replies with the checklist in the skills repository's README
-  (*Checking a model's replies*).
+  (*Before customers see replies*).
 
 ## Updating the skills version
 
-The skills are versioned with tags in the skills repository (its README, *Updating skills*, has
-the steps). To use a new version, set `SKILLS_REF` in **Config** to the new tag. If the tag was
-moved rather than created, nothing needs to change here: the next run reads the new commit.
+The skills are versioned with tags in the skills repository (its README, *Build, test,
+release*, has the steps). To use a new version, set `SKILLS_REF` in **Config** to the new tag.
+If the tag was moved rather than created, nothing needs to change here: the next run reads the
+new commit.
+
+`SKILLS_REF` must point to a bundle built with `package.yml` (`format_version` 2 or newer):
+older bundles have no `always_skills`, so no skill is loaded for every ticket and the internal
+note says so. To check a run, `alwaysFrom` in the output of **Assemble Skill Context** must be
+`skills bundle always_skills`.
 
 ## Trace a reply to its skills
 
 Every processed ticket gets the label `taa-skills-<hash>`, where `<hash>` is the
 `content_hash` of the skills bundle that wrote the reply. The same hash always means the same
-skills. To find the commit and tag for a hash, run this in a clone of the skills repository:
+skills; the chat skill shows it in its version line. To find the commit and tag for a hash,
+run this in a clone of the skills repository:
 
 ```bash
 git fetch --tags --force
