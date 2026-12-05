@@ -89,11 +89,12 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 | `COMMENT_MODE` | `servicedesk` / any other value, e.g. `plain` | `servicedesk`: Jira Service Management API (`/rest/servicedeskapi/request/{key}/comment`), public or internal comments. Other: plain Jira API (`/rest/api/2/issue/{key}/comment`), public comments only; with `REPLY_PUBLICLY = false` nothing is posted, and the internal note never is |
 | `REPLY_PUBLICLY` | `true` / `false` | `true`: the reply is a public comment for the customer. `false`: an internal comment, for an agent to review and send |
 | `PUBLIC_REPLY_LABEL` | label, no spaces | Added after a public reply. Default `taa-replied-publicly` |
-| `HANDOFF_LABEL` | label, no spaces | Added when an agent must reply: an internal reply, a model handoff or a failed check. Default `taa-needs-agent` |
+| `HANDOFF_LABEL` | label, no spaces | Added when an agent must act: an internal reply, a model handoff, a failed check, or a support diagnostics dump over `MAX_SDDUMP_MB` to review (then together with `PUBLIC_REPLY_LABEL`). Default `taa-needs-agent` |
 | `MAX_SKILLS` | `0`, `1`, `2`, ... | Topic skills the router may add. Default `3` |
 | `MAX_SKILL_CHARS` | number | Limit on the skills' text in one prompt; skills over it are not loaded. Default `300000`; lower it for models with a small context window |
 | `WAIT_MINUTES` | `0`, `0.1`, `0.5`, `1`, ... | Minutes to wait after the ticket is created, so files added in a first comment are included (`0.1` = 6 seconds). `0` = no wait. Manual Test never waits |
 | `MAX_ATTACHMENT_MB` | `0`, `1`, ... | Larger files are not downloaded. `0` = download nothing. Default `100`, Jira's upload limit: `GET /rest/api/2/attachment/meta` returns it as `uploadLimit` in bytes (104857600 = 100 MB) |
+| `MAX_SDDUMP_MB` | `0`, `15`, `100`, ... | A support diagnostics dump larger than this (the uploaded file) is not read; a Checkmk support engineer reviews it. See *Support diagnostics dumps*. `0` = no dump is read; `100` (as `MAX_ATTACHMENT_MB`) = every dump is. Default `15` |
 | `MAX_IMAGES` | `0`, `1`, ... | Images shown to the model. `0` = none. Default `8` |
 | `MAX_COMMENTS` | `all` / `0` / `1` / `2` / ... | The reporter's comments the model sees, oldest first. `all` (or empty) = every one; `0` = the description only. Agents' comments are never included. When comments are left out, the model is told how many |
 
@@ -102,11 +103,12 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 | Reply | `REPLY_PUBLICLY = true` | `REPLY_PUBLICLY = false` |
 |---|---|---|
 | Passes its checks | Public comment; labels `taa-replied-publicly`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |
+| Passes its checks; a dump over `MAX_SDDUMP_MB` was not read | Public comment; labels `taa-replied-publicly`, `taa-needs-agent`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |
 | Model hands off (`NO_REPLY`) or a check fails | No comment; label `taa-needs-agent` | No comment; label `taa-needs-agent` |
 
 To test, set `REPLY_PUBLICLY = false`: replies arrive as internal comments. Remove the labels from a ticket to run it again.
 
-**No n8n server settings are needed.** **Read Attachments** unpacks archives with its own code, so the workflow runs on an n8n instance where you can only edit workflows and credentials. It handles attachments up to Jira's 100 MB limit: archives are unpacked file by file while they stream, long files are cut to excerpts on the way, and the code pauses about once a second, because n8n stops a task runner that does not answer its heartbeat for 30 seconds. A 99.6 MB support diagnostics dump (572 MB unpacked, 3012 files) took 75 seconds in Read Attachments: about 60 to load the file from n8n's binary data, 15 to unpack and read it. Two dumps of a distributed setup (one 1.29 GB unpacked, one 58 MB) took 85 seconds together.
+**No n8n server settings are needed.** **Read Attachments** unpacks archives with its own code, so the workflow runs on an n8n instance where you can only edit workflows and credentials. It handles attachments up to Jira's 100 MB limit (support diagnostics dumps up to `MAX_SDDUMP_MB`): archives are unpacked file by file while they stream, long files are cut to excerpts on the way, and the code pauses about once a second, because n8n stops a task runner that does not answer its heartbeat for 30 seconds. A 99.6 MB support diagnostics dump (572 MB unpacked, 3012 files) took 75 seconds in Read Attachments: about 60 to load the file from n8n's binary data, 15 to unpack and read it. Two dumps of a distributed setup (one 1.29 GB unpacked, one 58 MB) took 85 seconds together.
 
 **Credentials**
 
@@ -142,15 +144,46 @@ The n8n host must be able to reach `api.github.com`. If it cannot, mirror the re
   - Text files, in UTF-8 or UTF-16, go into the prompt. Long files are cut to excerpts: their end, their lines that mention errors or warnings, and their start. Error lines that differ only in numbers (timestamps, IDs) are shown once, at their first appearance, with their count and the time of the last one: `[N similar lines, last at 2026-11-11 17:10:52]`. The model sees when an error started and whether it still happens, and a rare error is not crowded out by a frequent one.
   - Archives (.tar.gz, .tgz, .tar, .gz, .zip, and archives inside them) show their file list, and the most useful text files in them are read: logs first, then files about versions, status and errors. Of files with the same name (such as `hosts.mk` in every folder), five are read in their turn and the rest only after all other files. Only the first 4000 MB of an archive's unpacked content is read; the model is told when the list is incomplete. A file that unpacking stopped inside is marked in the file list, in its own note and in the internal note, so its last lines are not taken for the end of the file.
   - Each attachment gets an equal share of `MAX_TEXT_CHARS_TOTAL`; what one does not need goes to the others, so a second dump (a remote site, for example) is not left without room by the first. Within an attachment the room is given in this order: the file list; key files (crash.info, file_size.csv, version and site files); the file lists of nested archives; the last 8000 characters of each current log; the error lines of current logs; rotated logs (`.1`, `-20261101`): their error lines and their end; other files that fit whole; more of each log's end; other files as excerpts; the start of each log.
-  - Two archives are told apart by file name. A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, which is read first; the base64 `local_vars` in it (the crashed function's variables) are decoded and shown as a file of their own. A support diagnostics dump has `sddump` in its name (customers may rename it, so `sddump` is matched anywhere in the name, in any case), and is always read. With the GUI's default ticks it also holds the latest crash report of each type, nested under `var/check_mk/crashes/`. Its `file_size.csv`, the list of every file in the site, is shown as a digest: the files and folders in `tmp/`, the files under `local/`, the most recently changed files under `etc/`, and the largest files.
+  - Two archives are told apart by file name. A crash report (`Checkmk_Crash*.tar.gz`) contains `crash.info`, which is read first; the base64 `local_vars` in it (the crashed function's variables) are decoded and shown as a file of their own. A support diagnostics dump has `sddump` in its name (customers may rename it, so `sddump` is matched anywhere in the name, in any case) or, renamed, the dump's own files; see *Support diagnostics dumps* below. With the GUI's default ticks it also holds the latest crash report of each type, nested under `var/check_mk/crashes/`. Its `file_size.csv`, the list of every file in the site, is shown as a digest: the files and folders in `tmp/`, the files under `local/`, the most recently changed files under `etc/`, and the largest files.
   - PDFs, other image formats, binaries, .xz/.bz2/.7z/.rar archives and files above `MAX_ATTACHMENT_MB` are listed by name, marked as not readable. The model never asks for them again.
 
 Nothing else goes in: no internal comments, no attachments added by agents, no other issues and no ticket history. Everything the limits leave out or cut is listed in the internal note.
 
+### Support diagnostics dumps
+
+A dump up to `MAX_SDDUMP_MB` (default 15 MB, the uploaded `.tar.gz`) is read and analyzed right away. A larger one is not read: a few hundred thousand characters from a dump of several hundred MB unpacked cost many tokens, seldom show the cause, and can make the model sure of a cause the unread part contradicts. A Checkmk support engineer reviews it instead.
+
+| The dump | How it is recognized | What happens |
+|---|---|---|
+| Up to `MAX_SDDUMP_MB` | `sddump` in the name, or its files (below) | Read and analyzed. It is read as a selection (see the order above), and the internal note lists only what went wrong with it (damaged, cut off, time ran out), not what the selection left out |
+| Larger, `sddump` in the name | By Jira's file name and size, before download | Not downloaded |
+| Larger, renamed | By its files: `general.json` next to `file_size.csv`, `parameters_<time>.json` or `console_<time>.log`, as Checkmk 2.2 and later write them. Only the file names in its first `SDDUMP_PEEK_MB` (16) unpacked are looked at | Downloaded, not unpacked |
+| Larger, inside another archive (a .zip with the dump and logs) | By `sddump` in its name only | Not unpacked; the rest of the archive is read |
+
+For every dump that is not read:
+- The model is told that a Checkmk support engineer reviews it. The reply rules (`cmk-diagnostics-request`, *An attached dump you cannot read*) make it answer from everything else, such as the description, the screenshots and a smaller dump of another site; request nothing the dump holds; guess nothing about it; and say by file name that a Checkmk support engineer reviews it. The model does not hand off (`NO_REPLY`) because of it.
+- The internal note lists it first, under *Needs Checkmk support*.
+- A public reply gets both `taa-replied-publicly` and `taa-needs-agent`. Filter on `taa-needs-agent` to find every ticket an agent must look at.
+
+What each value does, for a ticket with a 20 MB and a 10 MB dump (sizes as uploaded):
+
+| Value | 20 MB dump | 10 MB dump | Public reply | Internal note | Labels |
+|---|---|---|---|---|---|
+| `0` | not read | not read | answers from the rest; names both dumps for a Checkmk support engineer | *Needs Checkmk support*: both dumps | `taa-replied-publicly`, `taa-needs-agent` |
+| `15` (default) | not read | read and analyzed | analysis from the 10 MB dump; names the 20 MB dump for a Checkmk support engineer | *Needs Checkmk support*: the 20 MB dump | `taa-replied-publicly`, `taa-needs-agent` |
+| `100` | read and analyzed | read and analyzed | analysis from both | nothing about the dumps (only real problems, such as a damaged dump) | `taa-replied-publicly` |
+
+A dump that is not read is never downloaded (`sddump` in its name) or never unpacked (renamed, or inside another archive). With REPLY_PUBLICLY = false the reply is internal and the label is `taa-needs-agent` either way.
+
+The rule *An attached dump you cannot read* is in the skills from content hash `347a2f232070`. Point `SKILLS_REF` to that version or later; with an older one, the model still gets the short instruction in the reply prompt (**Assemble Skill Context**), but not the rule.
+
+To change the limit, set `MAX_SDDUMP_MB` in Config. Base it on real tickets: Jira shows each dump's size, and the internal note of a dump that was read shows how much of it reached the prompt.
+
 ## Internal note
 
-When something in the ticket did not reach the model, or reached it only in part, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]` and has up to four parts:
+When something in the ticket did not reach the model, or reached it only in part, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]` and has up to five parts:
 
+- **Needs Checkmk support**: support diagnostics dumps over `MAX_SDDUMP_MB`, not read; an agent reviews them.
 - **Messages**: comments left out by `MAX_COMMENTS` or because another user wrote them, and a description or comment cut to its first characters.
 - **Attachments**: files not downloaded, not read or not shown, and archives or logs read only in part.
 - **Skills**: skills the router picked but that were not loaded, and a request too long for the router to see whole.
@@ -173,6 +206,7 @@ Each line names the setting that caused it, as `NAME = value in Config` or `NAME
 | `MAX_KEPT_MB` | Read Attachments | 200 | File content held in memory while an archive is unpacked, before the most useful files are chosen |
 | `MAX_NESTED_ARCHIVE_MB` | Read Attachments | 50 | An archive inside an archive; larger ones are not unpacked |
 | `MAX_ARCHIVE_DEPTH` | Read Attachments | 2 | Archives inside archives: one level is unpacked, deeper ones are not |
+| `SDDUMP_PEEK_MB` | Read Attachments | 16 | A renamed archive over `MAX_SDDUMP_MB` is unpacked this far, only to see whether its file names are a dump's |
 | `MAX_READ_SECONDS` | Read Attachments | 240 | Time Read Attachments spends loading and unpacking all attachments; n8n stops a Code node after 300 seconds |
 
 An example:
@@ -180,13 +214,15 @@ An example:
 ```
 [taa-internal-comment] Not everything in this ticket reached the AI reply. Below is note from AI, what it might miss:
 
+Needs Checkmk support:
+- sddump_master_site.tar.gz (56.4 MB): support diagnostics dump larger than MAX_SDDUMP_MB = 15 in Config, not downloaded. Please review it; the AI reply was written without it.
+
 Messages:
 - 1 later comment of the reporter: not used (MAX_COMMENTS = 1 in Config).
 
 Attachments:
 - report.pdf (310 KB): not read, PDF text is not extracted.
 - web.log (251 KB): shown in part, 28443 of 256942 characters (the end first, then error lines, then the start, as room allowed). Limits reached: MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments.
-- sddump_master_site.tar.gz (93.4 MB): support diagnostics dump (sddump), an archive, 243 files, 240 read into the prompt; 16 files shown in part (logs: the end first, then error lines, then the start, as room allowed; other files: start, error lines, end); 3 more files that may hold text not read; file_size.csv shown as a digest (tmp/, local/, recently changed files in etc/, largest files). Limits reached: MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments, MAX_TEXT_CHARS_PER_ARCHIVE = 350000 in Read Attachments.
 ```
 
 In Jira, setting names show in monospace and the part titles in bold. The comment body stores the prefix as `\[taa-internal-comment]`, because `[` starts a link in Jira markup; Jira displays it as `[taa-internal-comment]`, and a search for `taa-internal-comment` finds it.
@@ -215,8 +251,9 @@ Until then, test with tickets the reporter creates, or attach the files as the r
 ## Duplicate protection and handoff
 
 - A ticket that already has `PUBLIC_REPLY_LABEL` or `HANDOFF_LABEL` is skipped.
+- A support diagnostics dump over `MAX_SDDUMP_MB` is not read. The reply is still posted, and the ticket gets `HANDOFF_LABEL` as well (see *Support diagnostics dumps*).
 - Before posting, **Format Reply** blocks a reply that is empty, looks like JSON, mentions another ticket number, refers to other customers or internal notes, or promises a next step (escalation to the development team, "once we have ..."). Nothing is posted and the ticket gets `HANDOFF_LABEL`.
-- When the model cannot answer correctly without content it cannot see, such as a PDF, it answers `NO_REPLY`. Then nothing is posted and the ticket gets `HANDOFF_LABEL`, so an agent picks it up.
+- When the model cannot answer correctly without content it cannot see, such as a PDF, it answers `NO_REPLY` (never because of a dump over `MAX_SDDUMP_MB`; see above). Then nothing is posted and the ticket gets `HANDOFF_LABEL`, so an agent picks it up.
 
 ## How skills are loaded
 
