@@ -190,8 +190,10 @@ To change the limit, set `MAX_SDDUMP_MB` in Config. Base it on real tickets: Jir
 | Filter | Taken from, first found | When it is not known |
 |---|---|---|
 | 1. Version: the werk is in the customer's major version or a later one; for 2.3 that is 2.3, 2.4, 2.5 and 3.0. A werk only in older major versions is left out | A dump's `general.json`, the Jira field *Checkmk version*, the request text | No werks; the internal note says so |
-| 2. Edition: the customer's and the editions it includes, as the werk pages on checkmk.com list them. Community werks apply to every edition. Pro werks apply to Pro, Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate werks apply to Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate with Multi-Tenancy werks and Cloud werks apply only to that edition | A dump's `general.json` (codes `cre`, `cee`, `cce`, `cme`, `cse` up to 2.4; `community`, `pro`, `ultimate`, `ultimatemt`, `cloud` from 2.5), the request text | Only Community werks: they apply to every edition |
-| 3. Product: Checkmk; on an appliance also appliance werks, by its firmware version (1.7.20 gets 1.7 werks and later) | The Jira field *Platform*, the request text | Only Checkmk werks |
+| 2. Edition: the customer's and the editions it includes, as the werk pages on checkmk.com list them. Community werks apply to every edition. Pro werks apply to Pro, Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate werks apply to Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate with Multi-Tenancy werks and Cloud werks apply only to that edition | A dump's `general.json` (codes `cre`, `cee`, `cce`, `cme`, `cse` up to 2.4; `community`, `pro`, `ultimate`, `ultimatemt`, `cloud` from 2.5), the request text | Werks of every edition; the prompt gives each werk's edition, and the model says which editions a cited werk is for |
+| 3. Product: Checkmk; on an appliance also appliance werks, by its firmware version (1.7.20 gets 1.7 werks and later) | The Jira field *Platform*, the request text | Checkmk werks only (also on an appliance without its firmware version) |
+
+The version alone is enough to search. The edition and the product narrow the search when they are known; when they are not, the internal note does not mention it.
 
 **Skill Router** reads the version, edition, product, firmware and up to six search terms from the request (`environment`, `werk_terms`; never guessed, `unknown` if not stated). The search terms rank the filtered werks: rare words count more, a term found as written counts most, and a werk that touches more of the terms ranks higher. At most `MAX_WERKS` (6) go into the prompt, each with its text (up to `MAX_WERK_CHARS`). Matches below `MIN_SCORE`, or below half the best match, are left out. If two werks match equally well, the one with a fix the customer does not have yet comes first.
 
@@ -220,13 +222,13 @@ The model gets them as a `<werks>` list and cites one only if its text explains 
 
 ## Internal note
 
-When something in the ticket did not reach the model, or reached it only in part, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, names the skills version on its second line (`Skills version: taa-skills-<hash> (SKILLS_REF = <tag> in Config)`), and has up to six parts:
+When something in the ticket did not reach the model, or reached it only in part, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, has up to six parts, and ends with the skills version after a line `---` (`taa-skills-<hash> (SKILLS_REF = <tag> in Config)`). The parts:
 
 - **Needs Checkmk support**: support diagnostics dumps over `MAX_SDDUMP_MB`, not read; an agent reviews them.
 - **Messages**: comments left out by `MAX_COMMENTS` or because another user wrote them, and a description or comment cut to its first characters.
 - **Attachments**: files not downloaded, not read or not shown, and archives or logs read only in part.
 - **Skills**: skills the router picked but that were not loaded, and a request too long for the router to see whole.
-- **Werks**: werks not searched (no version, `WERKS_URL` empty, download failed), searched with a fallback (edition or product not known), or released versions not checked (`RELEASES_URL` empty or not readable).
+- **Werks**: werks not searched (no version, `WERKS_URL` empty, download failed), or released versions not checked (`RELEASES_URL` empty or not readable).
 - **Reply**: why the reply was not posted (a handoff or a failed check).
 
 Each line names the setting that caused it, as `NAME = value in Config` or `NAME = value in <node>`. Config fields are in the table above; the other limits are constants at the top of the named Code node:
@@ -256,7 +258,6 @@ An example:
 
 ```
 [taa-internal-comment] Not everything in this ticket reached the AI reply. Below is note from AI, what it might miss:
-Skills version: taa-skills-dc2b5e589b16 (SKILLS_REF = draft-v0.0.2 in Config)
 
 Needs Checkmk support:
 - sddump_master_site.tar.gz (56.4 MB): support diagnostics dump larger than MAX_SDDUMP_MB = 15 in Config, not downloaded. Please review it; the AI reply was written without it.
@@ -269,10 +270,13 @@ Attachments:
 - web.log (251 KB): shown in part, 28443 of 256942 characters (the end first, then error lines, then the start, as room allowed). Limits reached: MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments.
 
 Werks:
-- Werks: the edition is not known, so only werks for every edition (Community) were searched.
+- Werks not searched: no Checkmk version in a dump, in the Jira field Checkmk version or in the request text.
+
+---
+taa-skills-9ed56562513c (SKILLS_REF = draft-v0.0.2 in Config)
 ```
 
-In Jira, setting names show in monospace; nothing is bold. The comment body stores the prefix as `\[taa-internal-comment]`, because `[` starts a link in Jira markup; Jira displays it as `[taa-internal-comment]`, and a search for `taa-internal-comment` finds it.
+In Jira, setting names show in monospace; nothing is bold. The `---` line is stored escaped (`\-\-\-`), because Jira turns three dashes into an em dash. The comment body stores the prefix as `\[taa-internal-comment]`, because `[` starts a link in Jira markup; Jira displays it as `[taa-internal-comment]`, and a search for `taa-internal-comment` finds it.
 
 The note is posted only when there is something to list, and only with `COMMENT_MODE = servicedesk`: the plain Jira API has no internal comments. Each node collects its lines in a `notProcessed` output field; **Format Reply** puts them together.
 
