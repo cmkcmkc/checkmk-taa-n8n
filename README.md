@@ -35,6 +35,8 @@ same reply rules, topics and `content_hash`:
 | Topics | The router picks up to `MAX_SKILLS` by description | The model picks them from the topic list in SKILL.md |
 | Skills for every ticket | `always_skills` from the bundle (`package.yml` in the skills repository) | The same list |
 | How a request arrives | Stated by **Assemble Skill Context** (*How this request reaches you*): a Jira ticket, attachments as excerpts, `NO_REPLY` | The person chatting: the customer, or an engineer who pastes a ticket |
+| Questions before troubleshooting | None: the ticket form gives the facts | `INTAKE.md` (chat only): the model asks for the version to the patch level, edition, product, platform, the problem statement and the rest it lacks |
+| Werks | **Find Werks** downloads Checkmk's werk list and puts the best matches into the prompt: from the customer's major version on, for their edition and product, each with the version that brings the fix (see *Werks*) | The model looks them up on werks.checkmk.com with the app's web access, by the same filters; it asks for any it lacks. Without web access it cites none and still troubleshoots; asked whether a fix exists, it gives the person the werks.checkmk.com steps |
 | Version | `SKILLS_REF`; label `taa-skills-<hash>` on the ticket | The downloaded release; the version line at the top of SKILL.md shows the hash |
 | Update | Set `SKILLS_REF` to the new tag | Download the new zip, replace the skill |
 
@@ -74,7 +76,7 @@ names `checkmk-troubleshoot-auto-assist` and a hash; the same hash as in a ticke
 
 The workflow answers **new tickets only**: one reply per ticket. Later comments from the customer are not answered.
 
-**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels.
+**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → Fetch Releases → Fetch Werks → Find Werks → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels.
 
 **Config node.** Every setting of the workflow is here; a note next to the node lists the same values.
 
@@ -86,6 +88,8 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 | `GITHUB_OWNER`, `GITHUB_REPO` | text | The skills repository |
 | `SKILLS_REF` | tag, branch or commit | Which version of the skills: a `skills-v*` tag for production, a `draft-v*` tag, branch or `main` for testing |
 | `SKILLS_BUNDLE_PATH` | path | `dist/skills_bundle.json`; do not change |
+| `WERKS_URL` | URL, or empty | Checkmk's werk list, downloaded on every run: `https://download.checkmk.com/all_werks.json` (about 17 MB, updated daily). A mirror if n8n cannot reach download.checkmk.com. Empty = no werks: the model cites none. See *Werks* |
+| `RELEASES_URL` | URL, or empty | Released Checkmk and appliance versions, read on every run: `https://download.checkmk.com/stable_downloads.json` (60 KB). Marks a fixing version that is not yet released. Empty or not readable: werks are still searched, without that mark. See *Werks* |
 | `COMMENT_MODE` | `servicedesk` / any other value, e.g. `plain` | `servicedesk`: Jira Service Management API (`/rest/servicedeskapi/request/{key}/comment`), public or internal comments. Other: plain Jira API (`/rest/api/2/issue/{key}/comment`), public comments only; with `REPLY_PUBLICLY = false` nothing is posted, and the internal note never is |
 | `REPLY_PUBLICLY` | `true` / `false` | `true`: the reply is a public comment for the customer. `false`: an internal comment, for an agent to review and send |
 | `PUBLIC_REPLY_LABEL` | label, no spaces | Added after a public reply. Default `taa-replied-publicly` |
@@ -120,7 +124,7 @@ To test, set `REPLY_PUBLICLY = false`: replies arrive as internal comments. Remo
 | Fetch Skills Bundle | n8n *GitHub API* credential with a fine-grained token: read-only *Contents* on the skills repo |
 | Vertex Router Model, Vertex Answer Model | The credential of the LLM vendor you chose for each node |
 
-The n8n host must be able to reach `api.github.com`. If it cannot, mirror the repo to GCS or an internal Git server and change only the URL in **Fetch Skills Bundle**.
+The n8n host must be able to reach `api.github.com`, and `download.checkmk.com` for the werks (see `WERKS_URL` and `RELEASES_URL`). If it cannot, mirror the repo to GCS or an internal Git server and change only the URL in **Fetch Skills Bundle**.
 
 **Models.** Both models are set in their own nodes and can be switched independently. Use a small, fast model for the router and the strongest available model that reads images for the answer. **Write Reply** is an AI Agent node without tools: it makes one model call and passes every image on its input to the model. See *Switching models*.
 
@@ -179,14 +183,50 @@ The rule *An attached dump you cannot read* is in the skills from content hash `
 
 To change the limit, set `MAX_SDDUMP_MB` in Config. Base it on real tickets: Jira shows each dump's size, and the internal note of a dump that was read shows how much of it reached the prompt.
 
+## Werks
+
+**Fetch Releases** reads which Checkmk and appliance versions are released (`RELEASES_URL`, 60 KB). **Fetch Werks** downloads Checkmk's werk list from `WERKS_URL` on every run, so the werks are as current as checkmk.com (the list is updated daily). Checkmk offers only the whole list, not one per version, and does not compress it. The download costs time (a few seconds) but no tokens: only the werks put into the prompt do. **Find Werks** keeps only the werks that apply to the customer, in this order:
+
+| Filter | Taken from, first found | When it is not known |
+|---|---|---|
+| 1. Version: the werk is in the customer's major version or a later one; for 2.3 that is 2.3, 2.4, 2.5 and 3.0. A werk only in older major versions is left out | A dump's `general.json`, the Jira field *Checkmk version*, the request text | No werks; the internal note says so |
+| 2. Edition: the customer's and the editions it includes, as the werk pages on checkmk.com list them. Community werks apply to every edition. Pro werks apply to Pro, Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate werks apply to Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate with Multi-Tenancy werks and Cloud werks apply only to that edition | A dump's `general.json` (codes `cre`, `cee`, `cce`, `cme`, `cse` up to 2.4; `community`, `pro`, `ultimate`, `ultimatemt`, `cloud` from 2.5), the request text | Only Community werks: they apply to every edition |
+| 3. Product: Checkmk; on an appliance also appliance werks, by its firmware version (1.7.20 gets 1.7 werks and later) | The Jira field *Platform*, the request text | Only Checkmk werks |
+
+**Skill Router** reads the version, edition, product, firmware and up to six search terms from the request (`environment`, `werk_terms`; never guessed, `unknown` if not stated). The search terms rank the filtered werks: rare words count more, a term found as written counts most, and a werk that touches more of the terms ranks higher. At most `MAX_WERKS` (6) go into the prompt, each with its text (up to `MAX_WERK_CHARS`). Matches below `MIN_SCORE`, or below half the best match, are left out. If two werks match equally well, the one with a fix the customer does not have yet comes first.
+
+Each werk has a note that compares it with the customer's version:
+
+| Customer | Werk in | Note in the prompt |
+|---|---|---|
+| 2.5.0p20 | 2.5.0p12 | already in the customer's 2.5.0p20 |
+| 2.5.0p20 | 2.5.0p22 | fixed in 2.5.0p22, a later patch release of the customer's major version 2.5 |
+| 2.3.0p50 | 2.4.0p39, 2.5.0p16 | not in the customer's major version 2.3; first in 2.4.0p39, a later major version |
+| 2.2.0p10 | 2.5.0b1 | not in 2.2; first in 2.5.0 (a werk first in a beta is in every release of that major version) |
+| 2.5.0p20 | 2.5.0p24 | fixed in 2.5.0p24 (not yet released) |
+| 2.4.0p40 | 2.4.0p44, 2.5.0p22 | fixed in 2.4.0p44 (not yet released); the first released version with it is 2.5.0p22 |
+| 2.5.0 | 2.5.0p22 | whether the customer's version has it depends on its patch level, which is not known |
+
+A version counts as released if it is at or below the latest release of its major version in `RELEASES_URL` (for example 2.5.0p22). A major version missing from that list counts as released if it is older than the newest one there, and as not yet released if it is newer, such as 3.0.0b1. Appliance firmware is checked the same way against the appliance releases.
+
+The model gets them as a `<werks>` list and cites one only if its text explains this exact behavior. It gives the werk's URL and says what the note says: the customer already has it, or the update that brings it. For a version that is not yet released, it says the fix comes with that version and names the first released version with the fix, if there is one. Without a list it cites no werk numbers.
+
+- **Only relevant by version, edition and product**: these filters are exact. **By topic**, the search terms find werks that name the problem in the same words; a werk worded differently may be missed, and a werk sharing words may be offered. The model's rule above decides.
+- Products in the list: `cmk` (Checkmk) and `cma` (appliance). The werks of the *Cloud (SaaS Platform)* product that werks.checkmk.com shows are not in the list; a SaaS customer gets Checkmk werks for the edition Cloud.
+- The search terms stay in n8n: the whole list is downloaded and searched here.
+- About 3 to 5 seconds per ticket, mostly the download.
+- What was not known, and a failed download, are listed in the internal note under *Werks*. If `RELEASES_URL` is empty or cannot be read, the werks are still searched, without "not yet released".
+- The werks of the Kubernetes agent (product `checkmk_kube_agent`, its own version numbers) are not searched.
+
 ## Internal note
 
-When something in the ticket did not reach the model, or reached it only in part, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]` and has up to five parts:
+When something in the ticket did not reach the model, or reached it only in part, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, names the skills version on its second line (`Skills version: taa-skills-<hash> (SKILLS_REF = <tag> in Config)`), and has up to six parts:
 
 - **Needs Checkmk support**: support diagnostics dumps over `MAX_SDDUMP_MB`, not read; an agent reviews them.
 - **Messages**: comments left out by `MAX_COMMENTS` or because another user wrote them, and a description or comment cut to its first characters.
 - **Attachments**: files not downloaded, not read or not shown, and archives or logs read only in part.
 - **Skills**: skills the router picked but that were not loaded, and a request too long for the router to see whole.
+- **Werks**: werks not searched (no version, `WERKS_URL` empty, download failed), searched with a fallback (edition or product not known), or released versions not checked (`RELEASES_URL` empty or not readable).
 - **Reply**: why the reply was not posted (a handoff or a failed check).
 
 Each line names the setting that caused it, as `NAME = value in Config` or `NAME = value in <node>`. Config fields are in the table above; the other limits are constants at the top of the named Code node:
@@ -207,12 +247,16 @@ Each line names the setting that caused it, as `NAME = value in Config` or `NAME
 | `MAX_NESTED_ARCHIVE_MB` | Read Attachments | 50 | An archive inside an archive; larger ones are not unpacked |
 | `MAX_ARCHIVE_DEPTH` | Read Attachments | 2 | Archives inside archives: one level is unpacked, deeper ones are not |
 | `SDDUMP_PEEK_MB` | Read Attachments | 16 | A renamed archive over `MAX_SDDUMP_MB` is unpacked this far, only to see whether its file names are a dump's |
+| `MAX_WERKS` | Find Werks | 6 | Werks in the prompt, the best matches |
+| `MAX_WERK_CHARS` | Find Werks | 1500 | Text of one werk; the rest is on its page |
+| `MIN_SCORE` | Find Werks | 6 | Weaker matches are left out, and so is anything below half the best match |
 | `MAX_READ_SECONDS` | Read Attachments | 240 | Time Read Attachments spends loading and unpacking all attachments; n8n stops a Code node after 300 seconds |
 
 An example:
 
 ```
 [taa-internal-comment] Not everything in this ticket reached the AI reply. Below is note from AI, what it might miss:
+Skills version: taa-skills-dc2b5e589b16 (SKILLS_REF = draft-v0.0.2 in Config)
 
 Needs Checkmk support:
 - sddump_master_site.tar.gz (56.4 MB): support diagnostics dump larger than MAX_SDDUMP_MB = 15 in Config, not downloaded. Please review it; the AI reply was written without it.
@@ -223,9 +267,12 @@ Messages:
 Attachments:
 - report.pdf (310 KB): not read, PDF text is not extracted.
 - web.log (251 KB): shown in part, 28443 of 256942 characters (the end first, then error lines, then the start, as room allowed). Limits reached: MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments.
+
+Werks:
+- Werks: the edition is not known, so only werks for every edition (Community) were searched.
 ```
 
-In Jira, setting names show in monospace and the part titles in bold. The comment body stores the prefix as `\[taa-internal-comment]`, because `[` starts a link in Jira markup; Jira displays it as `[taa-internal-comment]`, and a search for `taa-internal-comment` finds it.
+In Jira, setting names show in monospace; nothing is bold. The comment body stores the prefix as `\[taa-internal-comment]`, because `[` starts a link in Jira markup; Jira displays it as `[taa-internal-comment]`, and a search for `taa-internal-comment` finds it.
 
 The note is posted only when there is something to list, and only with `COMMENT_MODE = servicedesk`: the plain Jira API has no internal comments. Each node collects its lines in a `notProcessed` output field; **Format Reply** puts them together.
 
@@ -259,7 +306,7 @@ Until then, test with tickets the reporter creates, or attach the files as the r
 
 Most models do not understand skill folders, so the workflow reproduces progressive disclosure in two steps:
 
-1. **Router.** The skills for every ticket are always loaded: the bundle's `always_skills`, set in `package.yml` of the skills repository (the reply rules with their examples, the dump and data-request policy, the data-gathering commands, attachment handling and version lifecycle). The router model sees only the name and description of the other skills and picks up to `MAX_SKILLS` topic skills. Use a cheap, fast model here.
+1. **Router.** The router also reads the customer's version, edition, product and firmware, and search terms for the werks (see *Werks*). The skills for every ticket are always loaded: the bundle's `always_skills`, set in `package.yml` of the skills repository (the reply rules with their examples, the dump and data-request policy, the data-gathering commands, attachment handling and version lifecycle). The router model sees only the name and description of the other skills and picks up to `MAX_SKILLS` topic skills. Use a cheap, fast model here.
 2. **Answer.** The reply rules go first in the answer model's system prompt, once. Then come the full `SKILL.md` of the topic skills and the always-loaded skills, each without its copy of the rules, plus any files that SKILL.md mentions by path or file name.
 
 The router chooses by each skill's `description`, so how well it picks depends on the descriptions in the skills repository.
