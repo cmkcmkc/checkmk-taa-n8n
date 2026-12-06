@@ -36,8 +36,9 @@ same reply rules, topics and `content_hash`:
 | Skills for every ticket | `always_skills` from the bundle (`package.yml` in the skills repository) | The same list |
 | How a request arrives | Stated by **Assemble Skill Context** (*How this request reaches you*): a Jira ticket, attachments as excerpts, `NO_REPLY` | The person chatting: the customer, or an engineer who pastes a ticket |
 | Questions before troubleshooting | None: the ticket form gives the facts | `INTAKE.md` (chat only): the model asks for the version to the patch level, edition, product, platform, the problem statement and the rest it lacks |
-| Werks | **Find Werks** downloads Checkmk's werk list and puts the best matches into the prompt: from the customer's major version on, for their edition and product, each with the version that brings the fix (see *Werks*) | The model looks them up on werks.checkmk.com with the app's web access, by the same filters; it asks for any it lacks. Without web access it cites none and still troubleshoots; asked whether a fix exists, it gives the person the werks.checkmk.com steps |
-| KB links | **Find KB** reads the live Checkmk Knowledge Base and puts the best sections into the prompt, each link checked in the run; **Format Reply** refuses a reply with any other KB link (see *KB*) | The model links only a KB page it opened, a section anchor only from that page's table of contents; without web access, no KB link |
+| Werks | **Find Werks** downloads Checkmk's werk list and finds candidates: from the customer's major version on, for their edition and product, each with the version that brings the fix; **Pick References** keeps those that fit (see *Werks*, *References*) | The model looks them up on werks.checkmk.com with the app's web access, by the same filters; it asks for any it lacks. Without web access it cites none and still troubleshoots; asked whether a fix exists, it gives the person the werks.checkmk.com steps |
+| KB links | **Find KB** reads the live Checkmk Knowledge Base and finds candidate sections, each link checked in the run; **Pick References** keeps those that fit; **Format Reply** refuses a reply with any other KB link (see *KB*) | The model links only a KB page it opened, a section anchor only from that page's table of contents; without web access, no KB link |
+| Docs links | **Find Docs** reads the search index of the latest User Guide and finds candidate pages and sections, each link checked in the run; **Pick References** keeps those that fit; **Format Reply** refuses a reply with any other docs link (see *Docs*) | The model links only a page of the latest User Guide it opened, a section anchor only from that page's table of contents; without web access, only the support diagnostics guide and the version lifecycle overview that the skills write out |
 | Version | `SKILLS_REF`; label `taa-skills-<hash>` on the ticket | The downloaded release; the version line at the top of SKILL.md shows the hash |
 | Update | Set `SKILLS_REF` to the new tag | Download the new zip, replace the skill |
 
@@ -77,7 +78,7 @@ names `checkmk-troubleshoot-auto-assist` and a hash; the same hash as in a ticke
 
 The workflow answers **new tickets only**: one reply per ticket. Later comments from the customer are not answered.
 
-**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → Fetch Releases → Fetch Werks → Find Werks → Fetch KB → Find KB → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels.
+**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → three lookups side by side (Fetch Releases → Fetch Werks → Find Werks; Fetch KB → Find KB; Find Docs) → Merge References → Build Pick Prompt → Pick References → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels.
 
 **Config node.** Every setting of the workflow is here; a note next to the node lists the same values.
 
@@ -92,6 +93,7 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 | `WERKS_URL` | URL, or empty | Checkmk's werk list, downloaded on every run: `https://download.checkmk.com/all_werks.json` (about 17 MB, updated daily). A mirror if n8n cannot reach download.checkmk.com. Empty = no werks: the model cites none. See *Werks* |
 | `RELEASES_URL` | URL, or empty | Released Checkmk and appliance versions, read on every run: `https://download.checkmk.com/stable_downloads.json` (60 KB). Marks a fixing version that is not yet released. Empty or not readable: werks are still searched, without that mark. See *Werks* |
 | `KB_URL` | URL, or empty | The Checkmk Knowledge Base, read on every run through the Confluence REST API, no login: `https://checkmk.atlassian.net/wiki/api/v2/spaces/9470121/pages?limit=250&status=current&body-format=atlas_doc_format` (about 250 pages, 5.5 MB). Empty = no KB links. See *KB* |
+| `DOCS_URL` | URL, or empty | The Checkmk User Guide, in English, latest: `https://docs.checkmk.com/latest/en/`. **Find Docs** reads the docs' own search index on every run (`latest/lunr.index.en.js`, about 2 MB; also `master` for pages only the version in development has; `saas` instead for a Checkmk Cloud customer) and links only pages and sections it checked. Empty, or any other value: no docs links, and the internal note says so. See *Docs* |
 | `COMMENT_MODE` | `servicedesk` / any other value, e.g. `plain` | `servicedesk`: Jira Service Management API (`/rest/servicedeskapi/request/{key}/comment`), public or internal comments. Other: plain Jira API (`/rest/api/2/issue/{key}/comment`), public comments only; with `REPLY_PUBLICLY = false` nothing is posted, and the internal note never is |
 | `REPLY_PUBLICLY` | `true` / `false` | `true`: the reply is a public comment for the customer. `false`: an internal comment, for an agent to review and send |
 | `PUBLIC_REPLY_LABEL` | label, no spaces | Added after a public reply. Default `taa-replied-publicly` |
@@ -124,11 +126,11 @@ To test, set `REPLY_PUBLICLY = false`: replies arrive as internal comments. Remo
 | Get Issue | Jira Server/DC PAT |
 | Download Attachment, Post Reply, Post Note, Add Labels | HTTP Bearer Auth with a Jira PAT (the bot account; it must be an agent on the service desk) |
 | Fetch Skills Bundle | n8n *GitHub API* credential with a fine-grained token: read-only *Contents* on the skills repo |
-| Vertex Router Model, Vertex Answer Model | The credential of the LLM vendor you chose for each node |
+| Vertex Router Model, Vertex Pick Model, Vertex Answer Model | The credential of the LLM vendor you chose for each node |
 
-The n8n host must be able to reach `api.github.com`, `download.checkmk.com` for the werks (see `WERKS_URL` and `RELEASES_URL`), and `checkmk.atlassian.net` for the KB (see `KB_URL`). If it cannot, mirror the repo to GCS or an internal Git server and change only the URL in **Fetch Skills Bundle**.
+The n8n host must be able to reach `api.github.com`, `download.checkmk.com` for the werks (see `WERKS_URL` and `RELEASES_URL`), `checkmk.atlassian.net` for the KB (see `KB_URL`), and `docs.checkmk.com` for the User Guide (see `DOCS_URL`). If it cannot, mirror the repo to GCS or an internal Git server and change only the URL in **Fetch Skills Bundle**.
 
-**Models.** Both models are set in their own nodes and can be switched independently. Use a small, fast model for the router and the strongest available model that reads images for the answer. **Write Reply** is an AI Agent node without tools: it makes one model call and passes every image on its input to the model. See *Switching models*.
+**Models.** The three models are set in their own nodes and can be switched independently. Use a small, fast model for the router and for **Pick References**, and the strongest available model that reads images for the answer. **Write Reply** is an AI Agent node without tools: it makes one model call and passes every image on its input to the model. See *Switching models*.
 
 **Trigger: a Jira Automation rule.** In the SUP project, create a rule:
 
@@ -197,7 +199,7 @@ To change the limit, set `MAX_SDDUMP_MB` in Config. Base it on real tickets: Jir
 
 The version alone is enough to search. The edition and the product narrow the search when they are known; when they are not, the internal note does not mention it.
 
-**Skill Router** reads the version, edition, product, firmware and up to six search terms from the request (`environment`, `werk_terms`; never guessed, `unknown` if not stated). The search terms rank the filtered werks: rare words count more, a term found as written counts most, and a werk that touches more of the terms ranks higher. At most `MAX_WERKS` (6) go into the prompt, each with its text (up to `MAX_WERK_CHARS`). Matches below `MIN_SCORE`, or below half the best match, are left out. If two werks match equally well, the one with a fix the customer does not have yet comes first.
+**Skill Router** reads the version, edition, product and firmware from the request (`environment`; never guessed, `unknown` if not stated), and up to eight keywords (`keywords`, see *References*). The keywords rank the filtered werks: rare words count more, a keyword found as written counts most, and a werk that touches more of the keywords ranks higher. At most `MAX_WERKS` (6) become candidates, each with its text (up to `MAX_WERK_CHARS`); **Pick References** keeps those that fit. Matches below `MIN_SCORE`, or below half the best match, are left out. If two werks match equally well, the one with a fix the customer does not have yet comes first.
 
 Each werk has a note that compares it with the customer's version:
 
@@ -213,11 +215,11 @@ Each werk has a note that compares it with the customer's version:
 
 A version counts as released if it is at or below the latest release of its major version in `RELEASES_URL` (for example 2.5.0p22). A major version missing from that list counts as released if it is older than the newest one there, and as not yet released if it is newer, such as 3.0.0b1. Appliance firmware is checked the same way against the appliance releases.
 
-The model gets them as a `<werks>` list and cites one only if its text explains this exact behavior. It gives the werk's URL and says what the note says: the customer already has it, or the update that brings it. For a version that is not yet released, it says the fix comes with that version and names the first released version with the fix, if there is one. Without a list it cites no werk numbers.
+The model gets the werks that Pick References kept as a `<werks>` list, each with its reason, and cites one only if its text explains this exact behavior. It gives the werk's URL and says what the note says: the customer already has it, or the update that brings it. For a version that is not yet released, it says the fix comes with that version and names the first released version with the fix, if there is one. Without a list it cites no werk numbers. **Format Reply** refuses a reply that links a werk not in the list.
 
-- **Only relevant by version, edition and product**: these filters are exact. **By topic**, the search terms find werks that name the problem in the same words; a werk worded differently may be missed, and a werk sharing words may be offered. The model's rule above decides.
+- **Only relevant by version, edition and product**: these filters are exact. **By topic**, the keywords find werks that name the problem in the same words; a werk worded differently may be missed. A werk that only shares words is dropped by Pick References, which judges by meaning, and by the model's rule above.
 - Products in the list: `cmk` (Checkmk) and `cma` (appliance). The werks of the *Cloud (SaaS Platform)* product that werks.checkmk.com shows are not in the list; a SaaS customer gets Checkmk werks for the edition Cloud.
-- The search terms stay in n8n: the whole list is downloaded and searched here.
+- The keywords never go to checkmk.com: the whole list is downloaded and searched here.
 - About 3 to 5 seconds per ticket, mostly the download.
 - What was not known, and a failed download, are listed in the internal note under *Werks*. If `RELEASES_URL` is empty or cannot be read, the werks are still searched, without "not yet released".
 - The werks of the Kubernetes agent (product `checkmk_kube_agent`, its own version numbers) are not searched.
@@ -226,34 +228,68 @@ The model gets them as a `<werks>` list and cites one only if its text explains 
 
 The Checkmk Knowledge Base (https://checkmk.atlassian.net/wiki/spaces/KB/overview) changes often, so neither n8n nor the skills keep a list of its articles. **Fetch KB** reads every live page of the space on every run through the Confluence REST API, without a login (`KB_URL`; about 250 pages and 5.5 MB in about 2 seconds; more than 250 pages come in several requests). New and changed articles count at once; archived ones are never in the list. The download costs no tokens.
 
-**Find KB** splits each page into sections at its headings (a section holds everything up to the next heading of its level or higher) and picks two kinds, by search terms from **Skill Router**:
+**Find KB** splits each page into sections at its headings (a section holds everything up to the next heading of its level or higher) and finds two kinds of candidates, by the keywords from **Skill Router** (see *References*):
 
-| Kind | Search terms | Picked |
+| Kind | Keywords | Candidates |
 |---|---|---|
-| problem | `kb_terms`: up to 6 terms a troubleshooting article would use for the problem | The best `MAX_KB_SECTIONS` (3) sections, ranked like the werks; at least `MIN_KB_SCORE` and half the best match; never two overlapping sections of one page |
-| data | `kb_data`: up to 2 kinds of data a reply would likely request, such as *agent output* or *SNMP walk* | For each kind, one section whose page title and headings hold every word of "collect agent output"; the closest heading first. *agent output* gives *How to collect troubleshooting data for various issue types > Collecting Agent Output* |
+| problem | `keywords`: up to 8 phrases that name the problem | The best `MAX_KB_SECTIONS` (3) sections, ranked like the werks; at least `MIN_KB_SCORE` and half the best match; never two overlapping sections of one page |
+| data | `data_keywords`: up to 2 kinds of data a reply would likely request, such as *agent output* or *SNMP walk* | For each kind, one section whose page title and headings hold every word of "collect agent output"; the closest heading first. *agent output* gives *How to collect troubleshooting data for various issue types > Collecting Agent Output* |
 
-**No KB URL is built, by n8n or by the model.** Find KB checks each picked section on the page itself, in the same run:
+**No KB URL is built, by n8n or by the model.** Find KB checks each candidate section on the page itself, in the same run:
 
 1. The page is in the API's list of current pages, it opens, and Confluence marks it current. An archived page still opens, with a banner; it is left out.
 2. A section anchor is used only if the page's own table of contents has that exact link, for example `https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473296/How+to+collect+troubleshooting+data+for+various+issue+types#Collecting-Agent-Output`. A page without a table of contents, a heading that appears twice, or one with a line break: the link is the page, and the prompt names the section in words.
 
-The model gets the sections as a `<kb>` list of candidates (each up to `MAX_KB_CHARS`, without any URLs from their text) and may cite one only if it solves this exact problem, or gives the steps for data the reply requests; at most two, and most replies have none. **Format Reply** then takes each checked URL out of the reply where it stands whole; any checkmk.atlassian.net link left, including a changed anchor or one the customer sent, means the reply is not posted: the ticket gets `taa-needs-agent` and the internal note names the link under *Reply*.
+**Pick References** keeps the sections that fit the request (see *References*). The model gets those as a `<kb>` list (each up to `MAX_KB_CHARS`, without any URLs from their text, with Pick References' reason) and may cite one only if it solves this exact problem, or gives the steps for data the reply requests; at most two, and most replies have none. **Format Reply** then takes each URL of that list out of the reply where it stands whole; any checkmk.atlassian.net link left, including a changed anchor or one the customer sent, means the reply is not posted: the ticket gets `taa-needs-agent` and the internal note names the link under *Reply*.
 
-- The internal note lists under *KB* only what failed: `KB_URL` empty, the KB not readable, no search terms, a page left out (archived or not opening).
-- Ranking matches words, so an article worded differently from the search terms may be missed; the model's rule keeps an unfitting one out of the reply.
+- The internal note lists under *KB* only what failed: `KB_URL` empty, the KB not readable, no keywords, a page left out (archived or not opening).
+- Ranking matches words, so an article worded differently from the keywords may be missed; Pick References and the model's rule keep an unfitting one out of the reply.
 - About 2 to 5 seconds per ticket: the download and opening up to five pages.
+
+## Docs
+
+The Checkmk User Guide (https://docs.checkmk.com/latest/en/) changes with every release, so neither n8n nor the skills keep a list of its pages. **Find Docs** downloads the docs' own search index on every run, from the site in `DOCS_URL`: `latest` for every customer, plus `master` for the pages that only the version in development has; `saas` instead for a Checkmk Cloud customer (product `saas`, or edition Cloud). The docs rebuild that index with every change, so new and changed pages count at once. Every link is on `/latest/en/` (or `/master/en/`, `/saas/en/`) whatever the customer's version: never a version path, never another language. The index stays inside the node and costs no tokens.
+
+Find Docs ranks the pages by the keywords the way the docs' own search box does (the same stemming and weights; a page whose title the keywords name counts up to double), opens the best ones, splits them at their headings and finds two kinds of candidates:
+
+| Kind | Keywords | Candidates |
+|---|---|---|
+| problem | `keywords` | The best `MAX_DOCS_PAGES` (4) pages, at least `MIN_DOCS_SCORE` and a third of the best page: each page itself, plus up to `MAX_NAMED_SECTIONS` (2) of its sections whose own heading names part of the request. *ports to open in the firewall* gives `ports.html` |
+| data | `data_keywords` | For each kind, the section whose page title and headings name it; the closest heading first. *agent output* gives `agent_linux.html#script_output` |
+
+**No docs URL is built, by n8n or by the model.** Find Docs checks each candidate on the page itself, in the same run:
+
+1. The page opens, and its title is the one in the index.
+2. A section anchor is used only if the page's own table of contents ("On this page") links it and the heading carries it, for example `https://docs.checkmk.com/latest/en/agent_linux.html#registration`. Otherwise the link is the page, and the prompt names the section in words.
+
+**Pick References** keeps the candidates that fit the request (see *References*). The model gets those as a `<docs>` list (each up to `MAX_DOCS_CHARS`, with Pick References' reason) and may cite one only if it answers what the customer asks, documents the feature the reply relies on, or gives the steps for data the reply requests. A `master` link documents the version in development, and the reply says so. **Format Reply** refuses a reply with any other docs.checkmk.com link: a version path, another language, a changed or added anchor, or a page not in this run's index. A plain link to a page in this run's index passes, so the support diagnostics guide that the skills write into a dump request is allowed. If the index could not be read, the model gets no `<docs>` list and writes no docs link at all.
+
+- The internal note lists under *Docs* only what failed: `DOCS_URL` empty or not the latest English docs, the index not readable, no keywords, pages only in `master` not searched, a page left out (not opening, or another title).
+- Ranking matches words, and the index holds no table text, so a page that answers only in a table may rank lower; Pick References and the model's rule keep an unfitting one out of the reply.
+- About 1 to 4 seconds per ticket: the index download and opening up to six pages.
+
+## References
+
+**Skill Router** writes one list of keywords per request, shared by every reference source: `keywords` (up to 8 phrases that name the problem by meaning: the distinctive part of an error message, the component, the feature or task, the symptom; in the customer's and in Checkmk's words) and `data_keywords` (up to 2 kinds of data the reply will likely request, such as *agent output*). The three lookups, **Find Werks**, **Find KB** and **Find Docs**, do not depend on each other: one failing leaves the others (n8n runs them one after another). **Merge References** waits for all three.
+
+The lookups match words, not meaning. **Pick References** (its own model, **Vertex Pick Model**; a small, fast one is enough) reads the request (up to `MAX_PICK_REQUEST_CHARS`) and a short excerpt of every candidate (`MAX_EXCERPT_CHARS`), and keeps only those that fit by meaning: the same problem of the same component, the feature or procedure the request asks about, or the steps for data the reply will request. At most `MAX_PICKED` (3) of each kind, and often none. **Assemble Skill Context** gives the answer model only those, each with Pick References' reason, and **Format Reply** refuses a reply with a werk, KB or docs link that was not picked (a plain link to a page in the docs index also passes, see *Docs*).
+
+- If Pick References fails or gives no usable answer, no werk, KB or docs link reaches the model; the reply is still written, and the internal note says so under *References*.
+- Pick References decides what the customer may be sent a link to. Check its choices with `REPLY_PUBLICLY = false` on a few test tickets, in the output of **Assemble Skill Context** (`werkIds`, `kbUrls`, `docsUrls`) and in the `why` of each entry in its user prompt.
+- Another source later: a lookup between **Skill Router** and **Merge References** (one more input) that returns candidates like the others, and a line in `kinds` in **Build Pick Prompt**.
 
 ## Internal note
 
-When something in the ticket did not reach the model, or reached it only in part, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, has up to seven parts, and ends with the skills version after a line `---` (`taa-skills-<hash> (SKILLS_REF = <tag> in Config)`). The parts:
+When something in the ticket did not reach the model, or reached it only in part, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, has up to nine parts, and ends with the skills version after a line `---` (`taa-skills-<hash> (SKILLS_REF = <tag> in Config)`). The parts:
 
 - **Needs Checkmk support**: support diagnostics dumps over `MAX_SDDUMP_MB`, not read; an agent reviews them.
 - **Messages**: comments left out by `MAX_COMMENTS` or because another user wrote them, and a description or comment cut to its first characters.
 - **Attachments**: files not downloaded, not read or not shown, and archives or logs read only in part.
 - **Skills**: skills the router picked but that were not loaded, and a request too long for the router to see whole.
-- **Werks**: werks not searched (no version, `WERKS_URL` empty, download failed), or released versions not checked (`RELEASES_URL` empty or not readable).
-- **KB**: the KB not searched (`KB_URL` empty, not readable, no search terms), or a page left out because it is archived or did not open.
+- **Werks**: werks not searched (no version, `WERKS_URL` empty, download failed, no keywords), or released versions not checked (`RELEASES_URL` empty or not readable).
+- **KB**: the KB not searched (`KB_URL` empty, not readable, no keywords), or a page left out because it is archived or did not open.
+- **Docs**: the docs not searched (`DOCS_URL` empty or not the latest English docs, the index not readable, no keywords), pages only in `master` not searched, or a page left out because it did not open or has another title.
+- **References**: Pick References gave no usable answer, so no werk, KB or docs link was offered; or it saw only the start of a long request.
 - **Reply**: why the reply was not posted (a handoff or a failed check).
 
 Each line names the setting that caused it, as `NAME = value in Config` or `NAME = value in <node>`. Config fields are in the table above; the other limits are constants at the top of the named Code node:
@@ -274,13 +310,22 @@ Each line names the setting that caused it, as `NAME = value in Config` or `NAME
 | `MAX_NESTED_ARCHIVE_MB` | Read Attachments | 50 | An archive inside an archive; larger ones are not unpacked |
 | `MAX_ARCHIVE_DEPTH` | Read Attachments | 2 | Archives inside archives: one level is unpacked, deeper ones are not |
 | `SDDUMP_PEEK_MB` | Read Attachments | 16 | A renamed archive over `MAX_SDDUMP_MB` is unpacked this far, only to see whether its file names are a dump's |
-| `MAX_WERKS` | Find Werks | 6 | Werks in the prompt, the best matches |
+| `MAX_WERKS` | Find Werks | 6 | Candidate werks for Pick References, the best matches |
 | `MAX_WERK_CHARS` | Find Werks | 1500 | Text of one werk; the rest is on its page |
 | `MIN_SCORE` | Find Werks | 6 | Weaker matches are left out, and so is anything below half the best match |
-| `MAX_KB_SECTIONS` | Find KB | 3 | KB sections in the prompt that may describe the problem |
+| `MAX_KB_SECTIONS` | Find KB | 3 | Candidate KB sections for Pick References that may describe the problem |
 | `MAX_KB_DATA` | Find KB | 2 | Kinds of requested data with the KB section that gives their steps, one section each |
 | `MAX_KB_CHARS` | Find KB | 1500 | Text of one KB section; the rest is on its page |
 | `MIN_KB_SCORE` | Find KB | 6 | Weaker problem matches are left out, and so is anything below half the best match |
+| `MAX_DOCS_PAGES` | Find Docs | 4 | Docs pages opened for the keywords; each page is a candidate itself |
+| `MAX_NAMED_SECTIONS` | Find Docs | 2 | Sections of each such page, whose own heading names part of the request |
+| `MAX_DOCS_DATA` | Find Docs | 2 | Kinds of requested data with the docs section that gives their steps, one section each |
+| `MAX_DOCS_CHARS` | Find Docs | 1500 | Text of one docs section; the rest is on its page |
+| `MIN_DOCS_SCORE` | Find Docs | 6 | Pages scoring less, or less than a third of the best page, are not opened |
+| `MIN_SECTION_SCORE` | Find Docs | 2 | A section scoring less is not a candidate on its own; its page still is |
+| `MAX_PICK_REQUEST_CHARS` | Build Pick Prompt | 15000 | Request text Pick References reads |
+| `MAX_EXCERPT_CHARS` | Build Pick Prompt | 400 | Excerpt of each candidate Pick References reads |
+| `MAX_PICKED` | Build Pick Prompt | 3 | Picked references of each kind (werks, KB, docs) |
 | `MAX_READ_SECONDS` | Read Attachments | 240 | Time Read Attachments spends loading and unpacking all attachments; n8n stops a Code node after 300 seconds |
 
 An example:
@@ -339,7 +384,7 @@ Until then, test with tickets the reporter creates, or attach the files as the r
 
 Most models do not understand skill folders, so the workflow reproduces progressive disclosure in two steps:
 
-1. **Router.** The router also reads the customer's version, edition, product and firmware, and search terms for the werks (see *Werks*) and the KB (see *KB*). The skills for every ticket are always loaded: the bundle's `always_skills`, set in `package.yml` of the skills repository (the reply rules with their examples, the dump and data-request policy, the data-gathering commands, attachment handling and version lifecycle). The router model sees only the name and description of the other skills and picks up to `MAX_SKILLS` topic skills. Use a cheap, fast model here.
+1. **Router.** The router also reads the customer's version, edition, product and firmware, and the keywords for the werks, the KB and the docs (see *References*). The skills for every ticket are always loaded: the bundle's `always_skills`, set in `package.yml` of the skills repository (the reply rules with their examples, the dump and data-request policy, the data-gathering commands, attachment handling and version lifecycle). The router model sees only the name and description of the other skills and picks up to `MAX_SKILLS` topic skills. Use a cheap, fast model here.
 2. **Answer.** The reply rules go first in the answer model's system prompt, once. Then come the full `SKILL.md` of the topic skills and the always-loaded skills, each without its copy of the rules, plus any files that SKILL.md mentions by path or file name.
 
 The router chooses by each skill's `description`, so how well it picks depends on the descriptions in the skills repository.
@@ -348,8 +393,9 @@ Scripts inside skills (`.py`, `.sh`) are not executed. The bundle lists them, an
 
 ## Switching models
 
-- The router model sees only each skill's name and description; the answer model gets the
-  selected skills. Both are set in their own nodes and can be switched independently, to any
+- The router model sees only each skill's name and description; the pick model sees the
+  request and short excerpts of the reference candidates; the answer model gets the selected
+  skills. All three are set in their own nodes and can be switched independently, to any
   vendor n8n supports. The skills stay the same.
 - The workflow takes the reply rules from `cmk-consultant-reply` in the bundle (newer bundles
   also hold them as `reply_rules`) and puts them first in the answer model's system prompt; the
@@ -357,7 +403,7 @@ Scripts inside skills (`.py`, `.sh`) are not executed. The bundle lists them, an
 - Set `MAX_SKILL_CHARS` to fit the answer model's context window, and use an answer model
   that reads images: screenshots reach it as images.
 - Gemini 3 models: keep the temperature at 1, as Google recommends. Other models: use a low
-  temperature (0 to 0.3) for the answer model, and 0 for the router.
+  temperature (0 to 0.3) for the answer model, and 0 for the router and the pick model.
 - Before a new model answers customers, run it with `REPLY_PUBLICLY = false` against a few test
   tickets and check its replies with the checklist in the skills repository's README
   (*Before customers see replies*).
