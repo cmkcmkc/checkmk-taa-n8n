@@ -37,6 +37,7 @@ same reply rules, topics and `content_hash`:
 | How a request arrives | Stated by **Assemble Skill Context** (*How this request reaches you*): a Jira ticket, attachments as excerpts, `NO_REPLY` | The person chatting: the customer, or an engineer who pastes a ticket |
 | Questions before troubleshooting | None: the ticket form gives the facts | `INTAKE.md` (chat only): the model asks for the version to the patch level, edition, product, platform, the problem statement and the rest it lacks |
 | Werks | **Find Werks** downloads Checkmk's werk list and puts the best matches into the prompt: from the customer's major version on, for their edition and product, each with the version that brings the fix (see *Werks*) | The model looks them up on werks.checkmk.com with the app's web access, by the same filters; it asks for any it lacks. Without web access it cites none and still troubleshoots; asked whether a fix exists, it gives the person the werks.checkmk.com steps |
+| KB links | **Find KB** reads the live Checkmk Knowledge Base and puts the best sections into the prompt, each link checked in the run; **Format Reply** refuses a reply with any other KB link (see *KB*) | The model links only a KB page it opened, a section anchor only from that page's table of contents; without web access, no KB link |
 | Version | `SKILLS_REF`; label `taa-skills-<hash>` on the ticket | The downloaded release; the version line at the top of SKILL.md shows the hash |
 | Update | Set `SKILLS_REF` to the new tag | Download the new zip, replace the skill |
 
@@ -76,7 +77,7 @@ names `checkmk-troubleshoot-auto-assist` and a hash; the same hash as in a ticke
 
 The workflow answers **new tickets only**: one reply per ticket. Later comments from the customer are not answered.
 
-**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → Fetch Releases → Fetch Werks → Find Werks → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels.
+**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → Fetch Releases → Fetch Werks → Find Werks → Fetch KB → Find KB → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels.
 
 **Config node.** Every setting of the workflow is here; a note next to the node lists the same values.
 
@@ -90,6 +91,7 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 | `SKILLS_BUNDLE_PATH` | path | `dist/skills_bundle.json`; do not change |
 | `WERKS_URL` | URL, or empty | Checkmk's werk list, downloaded on every run: `https://download.checkmk.com/all_werks.json` (about 17 MB, updated daily). A mirror if n8n cannot reach download.checkmk.com. Empty = no werks: the model cites none. See *Werks* |
 | `RELEASES_URL` | URL, or empty | Released Checkmk and appliance versions, read on every run: `https://download.checkmk.com/stable_downloads.json` (60 KB). Marks a fixing version that is not yet released. Empty or not readable: werks are still searched, without that mark. See *Werks* |
+| `KB_URL` | URL, or empty | The Checkmk Knowledge Base, read on every run through the Confluence REST API, no login: `https://checkmk.atlassian.net/wiki/api/v2/spaces/9470121/pages?limit=250&status=current&body-format=atlas_doc_format` (about 250 pages, 5.5 MB). Empty = no KB links. See *KB* |
 | `COMMENT_MODE` | `servicedesk` / any other value, e.g. `plain` | `servicedesk`: Jira Service Management API (`/rest/servicedeskapi/request/{key}/comment`), public or internal comments. Other: plain Jira API (`/rest/api/2/issue/{key}/comment`), public comments only; with `REPLY_PUBLICLY = false` nothing is posted, and the internal note never is |
 | `REPLY_PUBLICLY` | `true` / `false` | `true`: the reply is a public comment for the customer. `false`: an internal comment, for an agent to review and send |
 | `PUBLIC_REPLY_LABEL` | label, no spaces | Added after a public reply. Default `taa-replied-publicly` |
@@ -124,7 +126,7 @@ To test, set `REPLY_PUBLICLY = false`: replies arrive as internal comments. Remo
 | Fetch Skills Bundle | n8n *GitHub API* credential with a fine-grained token: read-only *Contents* on the skills repo |
 | Vertex Router Model, Vertex Answer Model | The credential of the LLM vendor you chose for each node |
 
-The n8n host must be able to reach `api.github.com`, and `download.checkmk.com` for the werks (see `WERKS_URL` and `RELEASES_URL`). If it cannot, mirror the repo to GCS or an internal Git server and change only the URL in **Fetch Skills Bundle**.
+The n8n host must be able to reach `api.github.com`, `download.checkmk.com` for the werks (see `WERKS_URL` and `RELEASES_URL`), and `checkmk.atlassian.net` for the KB (see `KB_URL`). If it cannot, mirror the repo to GCS or an internal Git server and change only the URL in **Fetch Skills Bundle**.
 
 **Models.** Both models are set in their own nodes and can be switched independently. Use a small, fast model for the router and the strongest available model that reads images for the answer. **Write Reply** is an AI Agent node without tools: it makes one model call and passes every image on its input to the model. See *Switching models*.
 
@@ -220,15 +222,38 @@ The model gets them as a `<werks>` list and cites one only if its text explains 
 - What was not known, and a failed download, are listed in the internal note under *Werks*. If `RELEASES_URL` is empty or cannot be read, the werks are still searched, without "not yet released".
 - The werks of the Kubernetes agent (product `checkmk_kube_agent`, its own version numbers) are not searched.
 
+## KB
+
+The Checkmk Knowledge Base (https://checkmk.atlassian.net/wiki/spaces/KB/overview) changes often, so neither n8n nor the skills keep a list of its articles. **Fetch KB** reads every live page of the space on every run through the Confluence REST API, without a login (`KB_URL`; about 250 pages and 5.5 MB in about 2 seconds; more than 250 pages come in several requests). New and changed articles count at once; archived ones are never in the list. The download costs no tokens.
+
+**Find KB** splits each page into sections at its headings (a section holds everything up to the next heading of its level or higher) and picks two kinds, by search terms from **Skill Router**:
+
+| Kind | Search terms | Picked |
+|---|---|---|
+| problem | `kb_terms`: up to 6 terms a troubleshooting article would use for the problem | The best `MAX_KB_SECTIONS` (3) sections, ranked like the werks; at least `MIN_KB_SCORE` and half the best match; never two overlapping sections of one page |
+| data | `kb_data`: up to 2 kinds of data a reply would likely request, such as *agent output* or *SNMP walk* | For each kind, one section whose page title and headings hold every word of "collect agent output"; the closest heading first. *agent output* gives *How to collect troubleshooting data for various issue types > Collecting Agent Output* |
+
+**No KB URL is built, by n8n or by the model.** Find KB checks each picked section on the page itself, in the same run:
+
+1. The page is in the API's list of current pages, it opens, and Confluence marks it current. An archived page still opens, with a banner; it is left out.
+2. A section anchor is used only if the page's own table of contents has that exact link, for example `https://checkmk.atlassian.net/wiki/spaces/KB/pages/9473296/How+to+collect+troubleshooting+data+for+various+issue+types#Collecting-Agent-Output`. A page without a table of contents, a heading that appears twice, or one with a line break: the link is the page, and the prompt names the section in words.
+
+The model gets the sections as a `<kb>` list of candidates (each up to `MAX_KB_CHARS`, without any URLs from their text) and may cite one only if it solves this exact problem, or gives the steps for data the reply requests; at most two, and most replies have none. **Format Reply** then takes each checked URL out of the reply where it stands whole; any checkmk.atlassian.net link left, including a changed anchor or one the customer sent, means the reply is not posted: the ticket gets `taa-needs-agent` and the internal note names the link under *Reply*.
+
+- The internal note lists under *KB* only what failed: `KB_URL` empty, the KB not readable, no search terms, a page left out (archived or not opening).
+- Ranking matches words, so an article worded differently from the search terms may be missed; the model's rule keeps an unfitting one out of the reply.
+- About 2 to 5 seconds per ticket: the download and opening up to five pages.
+
 ## Internal note
 
-When something in the ticket did not reach the model, or reached it only in part, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, has up to six parts, and ends with the skills version after a line `---` (`taa-skills-<hash> (SKILLS_REF = <tag> in Config)`). The parts:
+When something in the ticket did not reach the model, or reached it only in part, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, has up to seven parts, and ends with the skills version after a line `---` (`taa-skills-<hash> (SKILLS_REF = <tag> in Config)`). The parts:
 
 - **Needs Checkmk support**: support diagnostics dumps over `MAX_SDDUMP_MB`, not read; an agent reviews them.
 - **Messages**: comments left out by `MAX_COMMENTS` or because another user wrote them, and a description or comment cut to its first characters.
 - **Attachments**: files not downloaded, not read or not shown, and archives or logs read only in part.
 - **Skills**: skills the router picked but that were not loaded, and a request too long for the router to see whole.
 - **Werks**: werks not searched (no version, `WERKS_URL` empty, download failed), or released versions not checked (`RELEASES_URL` empty or not readable).
+- **KB**: the KB not searched (`KB_URL` empty, not readable, no search terms), or a page left out because it is archived or did not open.
 - **Reply**: why the reply was not posted (a handoff or a failed check).
 
 Each line names the setting that caused it, as `NAME = value in Config` or `NAME = value in <node>`. Config fields are in the table above; the other limits are constants at the top of the named Code node:
@@ -252,6 +277,10 @@ Each line names the setting that caused it, as `NAME = value in Config` or `NAME
 | `MAX_WERKS` | Find Werks | 6 | Werks in the prompt, the best matches |
 | `MAX_WERK_CHARS` | Find Werks | 1500 | Text of one werk; the rest is on its page |
 | `MIN_SCORE` | Find Werks | 6 | Weaker matches are left out, and so is anything below half the best match |
+| `MAX_KB_SECTIONS` | Find KB | 3 | KB sections in the prompt that may describe the problem |
+| `MAX_KB_DATA` | Find KB | 2 | Kinds of requested data with the KB section that gives their steps, one section each |
+| `MAX_KB_CHARS` | Find KB | 1500 | Text of one KB section; the rest is on its page |
+| `MIN_KB_SCORE` | Find KB | 6 | Weaker problem matches are left out, and so is anything below half the best match |
 | `MAX_READ_SECONDS` | Read Attachments | 240 | Time Read Attachments spends loading and unpacking all attachments; n8n stops a Code node after 300 seconds |
 
 An example:
@@ -310,7 +339,7 @@ Until then, test with tickets the reporter creates, or attach the files as the r
 
 Most models do not understand skill folders, so the workflow reproduces progressive disclosure in two steps:
 
-1. **Router.** The router also reads the customer's version, edition, product and firmware, and search terms for the werks (see *Werks*). The skills for every ticket are always loaded: the bundle's `always_skills`, set in `package.yml` of the skills repository (the reply rules with their examples, the dump and data-request policy, the data-gathering commands, attachment handling and version lifecycle). The router model sees only the name and description of the other skills and picks up to `MAX_SKILLS` topic skills. Use a cheap, fast model here.
+1. **Router.** The router also reads the customer's version, edition, product and firmware, and search terms for the werks (see *Werks*) and the KB (see *KB*). The skills for every ticket are always loaded: the bundle's `always_skills`, set in `package.yml` of the skills repository (the reply rules with their examples, the dump and data-request policy, the data-gathering commands, attachment handling and version lifecycle). The router model sees only the name and description of the other skills and picks up to `MAX_SKILLS` topic skills. Use a cheap, fast model here.
 2. **Answer.** The reply rules go first in the answer model's system prompt, once. Then come the full `SKILL.md` of the topic skills and the always-loaded skills, each without its copy of the rules, plus any files that SKILL.md mentions by path or file name.
 
 The router chooses by each skill's `description`, so how well it picks depends on the descriptions in the skills repository.
