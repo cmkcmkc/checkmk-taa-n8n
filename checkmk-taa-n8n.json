@@ -6,10 +6,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        25056,
-        28304
+        31584,
+        30832
       ],
-      "id": "a6b7d005-51f6-46d9-bbf6-43063dd98fe9",
+      "id": "80c680cf-9439-4829-b5d0-b324ea288d4b",
       "name": "Manual Test"
     },
     {
@@ -41,10 +41,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        29984,
-        28400
+        36512,
+        30928
       ],
-      "id": "e09010d0-d526-4fa8-a488-9cd81ee1b9fc",
+      "id": "8a673398-d08b-4e36-b7f6-7c52376cbdbf",
       "name": "Post Reply?"
     },
     {
@@ -190,10 +190,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        25280,
-        28400
+        31808,
+        30928
       ],
-      "id": "32b2d376-5cc1-4bf5-94cb-8f5d6434d19a",
+      "id": "caf60642-04af-42af-b1a9-5ec54d7efd2f",
       "name": "Config"
     },
     {
@@ -206,10 +206,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        25728,
-        28400
+        32256,
+        30928
       ],
-      "id": "481f3b2f-0879-49c0-85d3-e8e7642fb8cb",
+      "id": "cd9f33cb-e514-4f46-8914-bfd2a3beeb33",
       "name": "Get Issue",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -225,10 +225,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        25952,
-        28400
+        32480,
+        30928
       ],
-      "id": "a5b31688-0b4f-4764-a80e-714bc0f1a58a",
+      "id": "8a0aa67f-7070-4ec2-8be9-166fa1457d51",
       "name": "Normalize Ticket"
     },
     {
@@ -269,10 +269,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        27296,
-        28400
+        33824,
+        30928
       ],
-      "id": "8199652c-9b95-4383-a81d-836fefabf5d6",
+      "id": "f0ade3b8-b242-4511-9b3c-9643fd6078f5",
       "name": "Fetch Skills Bundle",
       "retryOnFail": true,
       "maxTries": 3,
@@ -290,10 +290,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        27520,
-        28400
+        34048,
+        30928
       ],
-      "id": "713fa0f0-e958-4e7b-8b4c-701234bc756b",
+      "id": "cf0c8c07-8d11-4a97-ad11-de90e3d324df",
       "name": "Build Router Prompt"
     },
     {
@@ -305,10 +305,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        27744,
-        28400
+        34272,
+        30928
       ],
-      "id": "f2673cc5-e8d7-4196-9cec-a510952bac67",
+      "id": "04e04711-7258-4b07-987e-399704ad6ad1",
       "name": "Skill Router",
       "retryOnFail": true,
       "maxTries": 3
@@ -327,10 +327,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
       "typeVersion": 1,
       "position": [
-        27744,
-        28624
+        34272,
+        31152
       ],
-      "id": "90278db6-554d-4c16-8cd8-05940889ddeb",
+      "id": "531cc93b-2693-406e-99aa-b715706a92f1",
       "name": "Vertex Router Model",
       "credentials": {
         "googleApi": {
@@ -346,10 +346,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        29312,
-        28400
+        35904,
+        30928
       ],
-      "id": "3dc38b02-c927-4929-a688-85e235c53504",
+      "id": "89ec27f5-80f1-4a7e-aadd-24947cf10f12",
       "name": "Assemble Skill Context"
     },
     {
@@ -367,10 +367,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
       "typeVersion": 1,
       "position": [
-        29536,
-        28624
+        36064,
+        31152
       ],
-      "id": "3d0c4523-185c-4c25-a0b1-8b75ad6fd813",
+      "id": "40601192-1154-47d4-9d9e-aa4bb9abdd85",
       "name": "Vertex Answer Model",
       "credentials": {
         "googleApi": {
@@ -388,10 +388,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        25056,
-        28496
+        31584,
+        31024
       ],
-      "id": "bc035ec6-4474-498e-9eb4-35b387ecf58f",
+      "id": "bd393ba0-32ff-48f2-a1e6-404d27f76658",
       "name": "Jira Automation",
       "webhookId": "a44b8ff6-808f-482e-a279-28be3aa789d4"
     },
@@ -403,10 +403,10 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        25504,
-        28400
+        32032,
+        30928
       ],
-      "id": "8e11c0ef-09ad-43f5-9492-8077bd9c4d1f",
+      "id": "63193485-4714-4532-b570-56aadc3983ff",
       "name": "Wait for Attachments",
       "webhookId": "5c1f6a2e-3b7d-4e9a-8f10-2a3b4c5d6e7f"
     },
@@ -438,10 +438,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        26176,
-        28400
+        32704,
+        30928
       ],
-      "id": "76e32aa8-7332-4899-b42a-1c0aa2d45d69",
+      "id": "f75e84ff-85ff-4997-88da-1ec3081d3d6e",
       "name": "Should Reply?"
     },
     {
@@ -449,10 +449,10 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        26400,
-        28624
+        32928,
+        31152
       ],
-      "id": "f7a8f73f-a873-4340-8acd-51d19d941142",
+      "id": "291e5895-0b6c-42e7-967c-ccaa46150e12",
       "name": "Skip"
     },
     {
@@ -482,10 +482,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        26400,
-        28400
+        32928,
+        30928
       ],
-      "id": "855391ff-38fe-4918-a15c-589f736cfea7",
+      "id": "269fd15c-d3d0-4d8f-9c38-71611726a179",
       "name": "Has Attachments?"
     },
     {
@@ -496,10 +496,10 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        26624,
-        28304
+        33152,
+        30832
       ],
-      "id": "13976389-0933-4db9-bc2b-fce262c2bf28",
+      "id": "9be5d6dd-1b63-41a2-848b-cab1f8284803",
       "name": "Split Attachments"
     },
     {
@@ -518,10 +518,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        26848,
-        28304
+        33376,
+        30832
       ],
-      "id": "4f48bf91-3bdd-4a03-9da6-a99420039e57",
+      "id": "00f024a2-a81b-4e54-93b9-bbfa47e7180a",
       "name": "Download Attachment",
       "retryOnFail": true,
       "maxTries": 2,
@@ -540,10 +540,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        27072,
-        28400
+        33600,
+        30928
       ],
-      "id": "23fc50f1-8cb6-4d0a-90e1-c913c48d85c4",
+      "id": "e4217172-5ef5-44ce-89e4-15494fdee4b0",
       "name": "Read Attachments"
     },
     {
@@ -558,10 +558,10 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        29536,
-        28400
+        36064,
+        30928
       ],
-      "id": "50bcd901-107e-4ad0-a2d3-ab5bdd2a25ee",
+      "id": "371267ca-42cc-4d6a-851a-eb2c46f1adf7",
       "name": "Write Reply",
       "retryOnFail": true,
       "maxTries": 3
@@ -573,10 +573,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        29760,
-        28400
+        36352,
+        30928
       ],
-      "id": "6e905776-52a3-435b-8cce-5dfbe2553328",
+      "id": "52b5e09d-aa4b-49c4-8bd6-12f0c2545010",
       "name": "Format Reply"
     },
     {
@@ -593,10 +593,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        30208,
-        28304
+        36736,
+        30832
       ],
-      "id": "17af8591-8cee-4c11-8033-e20c8c84160a",
+      "id": "3864dfff-835b-4dcc-9fd1-1ac4e6c4b5bb",
       "name": "Post Reply",
       "retryOnFail": true,
       "maxTries": 2,
@@ -621,10 +621,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        30880,
-        28400
+        37408,
+        30928
       ],
-      "id": "eaabab93-8684-46a6-90b4-cbb7016b1f5e",
+      "id": "174d8c42-9f36-4be4-aa3f-67341b99ee94",
       "name": "Add Labels",
       "credentials": {
         "httpBearerAuth": {
@@ -662,10 +662,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        30432,
-        28400
+        36960,
+        30928
       ],
-      "id": "37721ea3-add1-4cb5-8a7b-797018e2e038",
+      "id": "e68564c7-368d-4ec2-bd9e-8deb33682854",
       "name": "Post Note?"
     },
     {
@@ -682,10 +682,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        30656,
-        28304
+        37184,
+        30832
       ],
-      "id": "a4939150-44ba-4fe0-933c-0013fb715c8d",
+      "id": "adc2a5d6-c522-415e-8222-8187d5ff0a17",
       "name": "Post Note",
       "retryOnFail": true,
       "maxTries": 2,
@@ -711,10 +711,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        27968,
-        28400
+        34592,
+        30784
       ],
-      "id": "d33bad84-ced9-41b4-8481-813e325e0763",
+      "id": "cac2a8e5-6361-487a-bccb-b97d709751bd",
       "name": "Fetch Releases",
       "retryOnFail": true,
       "maxTries": 2,
@@ -735,10 +735,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        28192,
-        28400
+        34784,
+        30784
       ],
-      "id": "3c2900e7-2bf3-4f1f-ab15-0edce8c3b5e2",
+      "id": "bfe4daa0-be62-4083-92a0-decfb14b243f",
       "name": "Fetch Werks",
       "retryOnFail": true,
       "maxTries": 2,
@@ -751,26 +751,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        28416,
-        28400
+        34976,
+        30784
       ],
-      "id": "d4b7c103-2094-4a9b-8e44-6fd4d19c6f02",
+      "id": "bc826f70-3f6d-41ed-945b-edb542d068ef",
       "name": "Find Werks"
-    },
-    {
-      "parameters": {
-        "content": "## Werks: from the customer's major version on, for their edition and product\n**Fetch Releases** reads which Checkmk and appliance versions are released (RELEASES_URL, `https://download.checkmk.com/stable_downloads.json`, 60 KB). **Fetch Werks** downloads Checkmk's werk list (WERKS_URL, `https://download.checkmk.com/all_werks.json`, about 17 MB, updated daily) on every run, so the werks are as current as checkmk.com. Checkmk offers only the whole list. The download costs no tokens; only the werks put into the prompt do. **Find Werks** filters it, in this order:\n\n1. **Version**: werks in the customer's major version or a later one. For 2.3 that is 2.3, 2.4, 2.5 and 3.0. A werk only in older major versions is left out. Version from: a dump's `general.json`, then the Jira field, then the request text (Skill Router). The version alone is enough to search. **None: no werks**, and the internal note says so.\n2. **Edition**: the customer's edition and the ones it includes. Community werks apply to every edition. Pro werks apply to Pro, Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate werks apply to Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate with Multi-Tenancy werks and Cloud werks apply only to that edition. From the dump, then the request text. **Not known: werks of every edition**; the prompt gives each werk's edition, and the model says which editions a cited werk is for.\n3. **Product**: Checkmk werks; on an appliance also appliance werks, by its firmware version. **Not known, or no firmware version: Checkmk werks only.**\n\nAn edition, product or firmware that is not known is not mentioned in the internal note.\n\nThen Skill Router's `keywords` rank what is left. The best matches, at most MAX_WERKS, go to **Pick References**; the ones it picks go into the prompt as `<werks>` with their text. Each werk has a note about the customer's version:\n\n| Customer | Werk in | Note |\n|---|---|---|\n| 2.5.0p20 | 2.5.0p12 | already in the customer's 2.5.0p20 |\n| 2.5.0p20 | 2.5.0p22 | fixed in 2.5.0p22, a later patch release of 2.5 |\n| 2.3.0p50 | 2.4.0p39, 2.5.0p16 | not in 2.3; first in 2.4.0p39, a later major version |\n| 2.5.0p20 | 2.5.0p24 | fixed in 2.5.0p24 (not yet released) |\n| 2.4.0p40 | 2.4.0p44, 2.5.0p22 | fixed in 2.4.0p44 (not yet released); the first released version with it is 2.5.0p22 |\n| 2.5.0 | 2.5.0p22 | whether the customer has it depends on the patch level, which is not known |\n\nIf the werks are equally good matches, the ones with a fix the customer does not have yet come first. The model cites a werk only if its text explains this exact behavior. Without a list, it cites no werk numbers.\n\nThe internal note lists, under *Werks*, a missing version and any download that failed. If Fetch Releases fails, the werks are still searched, without \"not yet released\". The keywords never go to checkmk.com: the whole list is downloaded and searched here.\n",
-        "height": 1000,
-        "width": 1240
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        28384,
-        28832
-      ],
-      "id": "a3144b33-9657-40a0-8934-10c4423e4d11",
-      "name": "Note: Werks"
     },
     {
       "parameters": {
@@ -797,10 +782,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        28192,
-        28544
+        34784,
+        30928
       ],
-      "id": "85a17ccf-3750-4941-9e1a-362b1418d4a9",
+      "id": "8ce30592-8b4b-4fbc-9621-c82c9cd86396",
       "name": "Fetch KB",
       "retryOnFail": true,
       "maxTries": 2,
@@ -813,117 +798,11 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        28416,
-        28544
+        34976,
+        30928
       ],
-      "id": "9fc6fceb-f06e-4d22-9f58-26d1f91c6a0c",
+      "id": "4b75c6e0-42ff-4538-88de-e80516ff5734",
       "name": "Find KB"
-    },
-    {
-      "parameters": {
-        "content": "## KB: checked links to sections that fit the problem\n**Fetch KB** reads every live page of the Checkmk Knowledge Base (KB_URL: the Confluence REST API of the space KB, no login; about 250 pages, 5.5 MB, about 2 s; more than 250 come in several requests). New and changed articles count at once, archived ones never; there is no list to maintain. The download costs no tokens.\n\n**Find KB** splits the pages into sections at their headings and picks two kinds, by Skill Router's keywords:\n- **problem** (`keywords`): sections that may describe the customer's problem, the best MAX_KB_SECTIONS\n- **data** (`data_keywords`): for each kind of data a reply may request (up to MAX_KB_DATA, for example *agent output*), the section whose page title and headings hold every word of \"collect agent output\"\n\n**No URL is built.** Each link is checked in this run on the page itself:\n1. The page is in the API's list of current pages, opens, and Confluence marks it current (an archived page still opens, with a banner: left out).\n2. A section anchor is used only if the page's own table of contents has that exact link, e.g. `…/9473296/How+to+collect+troubleshooting+data+for+various+issue+types#Collecting-Agent-Output`. Otherwise the link is the page, and the prompt names the section in words.\n\n**Pick References** keeps the sections that fit the request by meaning; the model gets only those, and cites one only if it solves this exact problem or gives the steps for data the reply requests; most replies have none. **Format Reply** refuses a reply with any other checkmk.atlassian.net link: it is not posted, and the internal note names the link under *Reply*.\n\nThe internal note lists under *KB* only what failed: KB_URL empty, the KB not readable, no keywords, a page left out.\n",
-        "height": 760,
-        "width": 1240
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        29664,
-        28832
-      ],
-      "id": "8a8696e9-36ff-455f-b7de-8ec766f41ac0",
-      "name": "Note: KB"
-    },
-    {
-      "parameters": {
-        "content": "## 1. Setup (once)\n1. **Config**: Jira URL, GitHub repo, SKILLS_REF, COMMENT_MODE, REPLY_PUBLICLY.\n2. Credentials: Jira PAT (Get Issue); Jira Bearer token (Download Attachment, Post Reply, Post Note, Add Labels); GitHub read-only (Fetch Skills Bundle); Google service account (both Vertex models); Header Auth on **Jira Automation**, with the same header name and value as the Automation rule.\n3. Test with REPLY_PUBLICLY = false: the reply is posted as an **internal** comment and the issue gets HANDOFF_LABEL. Remove the labels to run the same ticket again.\n4. Jira Automation rule: *Issue created* in SUP, then *Send web request* (POST) to the **Jira Automation** production URL with body `{\"key\": \"{{issue.key}}\"}` (Config reads `body.key`). Activate the workflow; set REPLY_PUBLICLY = true to answer customers directly.",
-        "height": 380,
-        "width": 800
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        25040,
-        27872
-      ],
-      "id": "3053d15d-c231-4156-b6d3-3c54e5e0320c",
-      "name": "Note: Setup1"
-    },
-    {
-      "parameters": {
-        "content": "## 3. Reply and internal note\n**Write Reply** (AI Agent, no tools) writes the reply and sees the images. **Format Reply** checks it, converts it for Jira and outputs:\n- `postReply`: whether to post the reply\n- `postNote`: whether to post the internal note\n- `labels`: which labels to add\n- `problems`: why the reply was not posted\n\n| Reply | REPLY_PUBLICLY = true | REPLY_PUBLICLY = false |\n|---|---|---|\n| Passes its checks | Public comment; labels `taa-replied-publicly`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |\n| Passes its checks, a dump over MAX_SDDUMP_MB was not read | Public comment; labels `taa-replied-publicly`, `taa-needs-agent`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |\n| Model hands off (NO_REPLY) or a check fails | No comment; label `taa-needs-agent` | No comment; label `taa-needs-agent` |\n\n**Internal note** (`postNote`): an internal comment that starts with `[taa-internal-comment]`. It lists what did not reach the model, or was cut, and why, under Needs Checkmk support (dumps over MAX_SDDUMP_MB, not read), Messages, Attachments, Skills, Werks, KB, Docs, References and Reply. Its last line, after a line `---`, names the skills version (`taa-skills-<hash>` and SKILLS_REF). Plain text, no bold; setting names in monospace. Each line names the setting that caused it, for example `MAX_ATTACHMENT_MB = 100 in Config` or `MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments`. It is posted only when there is something to list, and only with COMMENT_MODE = servicedesk. Normalize Ticket, Read Attachments, Build Router Prompt and Assemble Skill Context collect the lines in their `notProcessed` output; Format Reply adds the reply's problems.\n\n**After Format Reply:** **Post Reply?** → **Post Reply** → **Post Note?** → **Post Note** → **Add Labels**. A false branch skips the next node. Add Labels always runs, so every processed ticket gets a label and the next run skips it. Remove the labels to run a ticket again.\n\n**Tested** (2026-12-04, n8n 2.6.4, stand-ins for Jira, GitHub and the model):\n\n| Run | Reply | Internal note |\n|---|---|---|\n| All attachment types, REPLY_PUBLICLY = true | public | posted: other users' comment and file, GIF, binary, PDF, sddump with digest, long log as excerpt, file over MAX_ATTACHMENT_MB |\n| Model hands off, REPLY_PUBLICLY = false | none; label `taa-needs-agent` | posted, under Reply |\n| Nothing left out or cut | public | not posted |\n| MAX_COMMENTS = 0, MAX_IMAGES = 0, small MAX_ATTACHMENT_MB and MAX_SKILL_CHARS, long description | public | posted, naming each setting |\n| sddump of 99.6 MB (572 MB unpacked, 3012 files) with the other files | public | posted: file list shortened, logs as excerpts, files not read. Read Attachments took 75 s: about 60 s to load the file from n8n, 15 s to unpack |\n| Two dumps, 1.29 GB and 58 MB unpacked, with the other files | public | posted: each dump within its share, newest log lines first. Read Attachments took 85 s |",
-        "height": 1100,
-        "width": 1520
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        27728,
-        26704
-      ],
-      "id": "5a39b742-83e0-400a-a54f-b7b40d6b719b",
-      "name": "Note: Output1"
-    },
-    {
-      "parameters": {
-        "content": "## Config: every field and its possible values\n| Field | Values | Meaning |\n|---|---|---|\n| `issueKey` | expression, do not change | The issue from the Jira Automation body `key`; **Manual Test** uses the issue key at the end of the expression (change the test issue there) |\n| `isManual` | expression, do not change | `true` when started by **Manual Test**: no waiting |\n| `JIRA_BASE_URL` | URL | Jira base URL, for example `https://testjira.lan.tribe29.com` |\n| `GITHUB_OWNER`, `GITHUB_REPO` | text | The GitHub repository with the skills |\n| `SKILLS_REF` | tag, branch or commit | Which version of the skills: a tag such as `draft-v0.0.4` for production, `main` for testing |\n| `SKILLS_BUNDLE_PATH` | path | `dist/skills_bundle.json`; do not change |\n| `WERKS_URL` | URL, or empty | Checkmk's werk list, downloaded on every run: `https://download.checkmk.com/all_werks.json`. Use a mirror if n8n cannot reach download.checkmk.com. Empty = no werks (the model cites none). See the note **Werks** |\n| `RELEASES_URL` | URL, or empty | Released Checkmk and appliance versions, read on every run: `https://download.checkmk.com/stable_downloads.json`. A werk fixed in a later version shows whether that version is released. Empty or not reachable: werks are still searched, without that mark; the internal note says so |\n| `KB_URL` | URL, or empty | The Checkmk Knowledge Base, read on every run through the Confluence REST API (no login): `https://checkmk.atlassian.net/wiki/api/v2/spaces/9470121/pages?limit=250&status=current&body-format=atlas_doc_format`. Empty = no KB links (the model gives none). See the note **KB** |\n| `DOCS_URL` | URL, or empty | The Checkmk User Guide: `https://docs.checkmk.com/latest/en/`. Find Docs reads the docs' own search index on every run (latest; master for pages only it has; saas for a Checkmk Cloud customer) and links only pages and sections it checked. Empty = no docs links. See the note **Docs** |\n| `COMMENT_MODE` | `servicedesk` / any other value, e.g. `plain` | `servicedesk`: Jira Service Management API, public or internal comments. Other: plain Jira API, public comments only; with REPLY_PUBLICLY = false nothing is posted, and the internal note never is |\n| `REPLY_PUBLICLY` | `true` / `false` | `true`: public comment for the customer. `false`: internal comment for an agent |\n| `PUBLIC_REPLY_LABEL` | label, no spaces | Added after a public reply. Default `taa-replied-publicly` |\n| `HANDOFF_LABEL` | label, no spaces | Added when an agent must reply: internal reply, model handoff or failed check. Default `taa-needs-agent` |\n| `MAX_SKILLS` | `0`, `1`, `2`, ... | Topic skills the router may add. Default `3` |\n| `MAX_SKILL_CHARS` | number | Limit on the skills' text in one prompt; skills over it are not loaded. Default `300000`; lower it for models with a small context window |\n| `WAIT_MINUTES` | `0`, `0.1`, `0.5`, `1`, ... | Minutes to wait after the ticket is created, so files added in a first comment are included (`0.1` = 6 seconds). `0` = no wait. Manual Test never waits |\n| `MAX_ATTACHMENT_MB` | `0`, `1`, ... | Larger files are not downloaded. `0` = download nothing. Default `100`, Jira's upload limit (see the `uploadLimit` from `/rest/api/2/attachment/meta`) |\n| `MAX_SDDUMP_MB` | `0`, `15`, `100`, ... | A support diagnostics dump larger than this (the uploaded .tar.gz) is not read: not downloaded, or, if renamed, not unpacked. The internal note lists it under *Needs Checkmk support*; the reply says a Checkmk support engineer reviews it; a public reply gets both `PUBLIC_REPLY_LABEL` and `HANDOFF_LABEL`. Smaller dumps are read and analyzed. `0` = no dump is read; `100` (as MAX_ATTACHMENT_MB) = every dump is. Default `15` |\n| `MAX_IMAGES` | `0`, `1`, ... | Images shown to the model. `0` = none. Default `8` |\n| `MAX_COMMENTS` | `all` / `0` / `1` / `2` / ... | Reporter comments the model sees, oldest first. `all` (or empty) = every one; `0` = description only. Agents' comments are never included |\n\n**MAX_SDDUMP_MB: what happens**, for a ticket with a 20 MB and a 10 MB dump (sizes as uploaded):\n\n| Value | 20 MB dump | 10 MB dump | Public reply | Internal note | Labels |\n|---|---|---|---|---|---|\n| `0` | not read | not read | answers from the rest; names both dumps for a Checkmk support engineer | *Needs Checkmk support*: both dumps | `taa-replied-publicly`, `taa-needs-agent` |\n| `15` (default) | not read | read and analyzed | analysis from the 10 MB dump; names the 20 MB dump for a Checkmk support engineer | *Needs Checkmk support*: the 20 MB dump | `taa-replied-publicly`, `taa-needs-agent` |\n| `100` | read and analyzed | read and analyzed | analysis from both | nothing about the dumps (only real problems, such as a damaged dump) | `taa-replied-publicly` |\n\nA dump that is not read is never downloaded (`sddump` in its name) or never unpacked (renamed, or inside another archive). With REPLY_PUBLICLY = false the reply is internal and the label is `taa-needs-agent` either way.\n\nA ticket that already has PUBLIC_REPLY_LABEL or HANDOFF_LABEL is skipped. Whatever a limit leaves out is listed in the internal note, with the field's name.\n\nThe skills loaded for every ticket are set in the skills repo (`always_skills` in `package.yml`), not here. Only for a test: add a Config field `ALWAYS_SKILLS` (comma-separated skill names) to override that list in this workflow.",
-        "height": 1480,
-        "width": 1360,
-        "color": 7
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        25040,
-        26320
-      ],
-      "id": "e9812b92-65c3-4de3-8831-9af8a8945708",
-      "name": "Note: Config values1"
-    },
-    {
-      "parameters": {
-        "content": "## 2. Attachments, then skills\n**Wait for Attachments** waits WAIT_MINUTES, so files the customer adds in a first comment are included.\n\n**Read Attachments** reads every attachment of the reporter before the skills are picked. Images go to the model as images (up to MAX_IMAGES). Text files, and text inside .tar.gz/.tgz/.tar/.gz/.zip, go into the prompt; long ones as excerpts. Logs get their newest lines first, then their error lines (each kind once, with its count and the time of the last one), then their start. Archives up to Jira's 100 MB limit are unpacked file by file while they stream, so memory stays low; each attachment gets an equal share of the prompt. A support diagnostics dump up to MAX_SDDUMP_MB is read and analyzed; its file_size.csv is shown as a digest. A larger one is not read (a small part of a large dump costs many tokens and seldom shows the cause): a Checkmk support engineer reviews it, and the ticket also gets HANDOFF_LABEL. A crash report (`Checkmk_Crash*.tar.gz`) is read from its crash.info; the base64 local_vars in it are decoded. PDFs, other binaries and .xz/.bz2/.7z/.rar archives are listed by name only. Details: see the note **Read Attachments** below.\n\n**Skill Router** picks up to MAX_SKILLS topic skills from their descriptions, and reads the customer's version, edition, product and firmware from the request, with keywords for the references: werks, KB and docs (see the notes **Werks**, **KB**, **Docs** and **Pick References**). The skills loaded for every ticket come from the bundle's `always_skills` (`package.yml` in the skills repo). The **reply rules** come from `cmk-consultant-reply` in the bundle at SKILLS_REF. The same skills repo also builds the chat skill `checkmk-troubleshoot-auto-assist` (README: *One skills repository, two uses*).\n\nEverything left out or cut on the way is listed in the internal note (see 3).",
-        "height": 380,
-        "width": 1840
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        26464,
-        27872
-      ],
-      "id": "55e46bd9-809d-48f9-a14a-269b4a663e3f",
-      "name": "Note: Attachments and skills1"
-    },
-    {
-      "parameters": {
-        "content": "## Fixed limits (named in the internal note)\nConstants at the top of a Code node. Change them there.\n\n| Constant | Node | Value | What it limits |\n|---|---|---|---|\n| `MAX_DESCRIPTION_CHARS` | Normalize Ticket | 30000 | The description; the rest is cut |\n| `MAX_COMMENT_CHARS` | Normalize Ticket | 15000 | Each comment; the rest is cut |\n| `MAX_ROUTER_REQUEST_CHARS` | Build Router Prompt | 15000 | Request text the router sees to pick skills (the reply model sees all of it) |\n| `MAX_IMAGE_MB` | Read Attachments | 7 | One image; Gemini rejects larger ones |\n| `MAX_TEXT_CHARS_TOTAL` | Read Attachments | 600000 | File content in the prompt, all attachments together (roughly 150k to 200k tokens). Each attachment gets an equal share; what one does not need goes to the others |\n| `MAX_TEXT_CHARS_PER_FILE` | Read Attachments | 40000 | One text file or archive member; longer ones become excerpts. A log: up to half for its end, 30% for error lines, 20% for its start |\n| `MAX_TEXT_CHARS_PER_ARCHIVE` | Read Attachments | 350000 | One archive, its file list included, even when it is the only attachment |\n| `MAX_FILE_LIST_CHARS` | Read Attachments | 30000 | The file list of one archive |\n| `MAX_LISTED_FILES` | Read Attachments | 500 | Files shown in the file list of one archive |\n| `MAX_UNPACKED_MB` | Read Attachments | 4000 | Unpacked size of one archive (a 100 MB dump unpacks to 0.6 to 1.5 GB). A file cut off by it is marked as cut off |\n| `MAX_KEPT_MB` | Read Attachments | 200 | File content held in memory while an archive is unpacked, before the most useful files are chosen |\n| `MAX_NESTED_ARCHIVE_MB` | Read Attachments | 50 | An archive inside an archive; larger ones are not unpacked |\n| `MAX_ARCHIVE_DEPTH` | Read Attachments | 2 | Archives inside archives: one level is unpacked, deeper ones are not |\n| `SDDUMP_PEEK_MB` | Read Attachments | 16 | A renamed archive over `MAX_SDDUMP_MB` is unpacked this far, only to see whether its file names are a dump's. `SDDUMP_PEEK_MB` is only used for a dump the customer has renamed and over `MAX_SDDUMP_MB`: unpacked up to 16MB (or whatever value is here), only to see its file names and decide if this renamed.tar.gz is a sddump. For renamed.tar.gz under `MAX_SDDUMP_MB`, it is fully unpacked anyway, so no need `SDDUMP_PEEK_MB` |\n| `MAX_WERKS` | Find Werks | 6 | Candidate werks for Pick References, the best matches for the customer's version, edition and product |\n| `MAX_WERKS` | Find Werks | 6 | Candidate werks for Pick References, the best matches for the customer's version, edition and product |\n| `MAX_WERK_CHARS` | Find Werks | 1500 | Text of one werk; the rest is on its page |\n| `MIN_SCORE` | Find Werks | 6 | Weaker matches are left out, and so is anything below half the best match |\n| `MAX_KB_SECTIONS` | Find KB | 3 | Candidate KB sections for Pick References that may describe the problem |\n| `MAX_KB_DATA` | Find KB | 2 | Kinds of requested data with the KB section that gives their steps, one section each |\n| `MAX_KB_CHARS` | Find KB | 1500 | Text of one KB section; the rest is on its page |\n| `MIN_KB_SCORE` | Find KB | 6 | Weaker problem matches are left out, and so is anything below half the best match |\n| `MAX_DOCS_PAGES` | Find Docs | 4 | Docs pages opened for the keywords; each page is a candidate itself |\n| `MAX_NAMED_SECTIONS` | Find Docs | 2 | Sections of each such page, whose own heading names part of the request |\n| `MAX_DOCS_DATA` | Find Docs | 2 | Kinds of requested data with the docs section that gives their steps, one section each |\n| `MAX_DOCS_CHARS` | Find Docs | 1500 | Text of one docs section; the rest is on its page |\n| `MIN_DOCS_SCORE` | Find Docs | 6 | Pages scoring less, or less than a third of the best page, are not opened |\n| `MIN_SECTION_SCORE` | Find Docs | 2 | A section scoring less is not a candidate on its own; its page still is |\n| `MAX_PICK_REQUEST_CHARS` | Build Pick Prompt | 15000 | Request text Pick References reads |\n| `MAX_EXCERPT_CHARS` | Build Pick Prompt | 400 | Excerpt of each candidate Pick References reads |\n| `MAX_PICKED` | Build Pick Prompt | 3 | Picked references of each kind (werks, KB, docs) |\n| `MAX_READ_SECONDS` | Read Attachments | 240 | Time Read Attachments spends loading and unpacking all attachments; n8n stops a Code node after 300 seconds |\n\nHow these limits are used, and the order in which files get room in the prompt: see the note **Read Attachments**.\n\nAlways left out, and listed in the note: comments and attachments not added by the reporter; PDFs, binaries, other image formats and .xz/.bz2/.7z/.rar archives.",
-        "height": 1220,
-        "width": 1180
-      },
-      "id": "875e8f08-c785-4082-b7c4-69e122ce0e74",
-      "name": "Note: Fixed limits1",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        26464,
-        26592
-      ]
-    },
-    {
-      "parameters": {
-        "content": "## Read Attachments: how it works\nConstants are at the top of the node's code; their values are in the note **Fixed limits**. Each line in the internal note names the constant that caused it.\n\n**Step 1: unpack.** Every attachment of the reporter is unpacked file by file while it streams (plain JavaScript, no module, no server setting). Long text files are cut down on the way, so memory stays low: about 300 MB for a dump of 1.3 GB unpacked.\n- A file that unpacking stopped inside (`MAX_UNPACKED_MB`, `MAX_READ_SECONDS`, or a damaged archive) is marked *cut off* in the file list, in its own note (\"what is shown as the end is where unpacking stopped\") and in the internal note.\n- crash.info: its base64 `local_vars` are decoded and shown as a file of their own. file_size.csv: shown as a digest.\n\n**Support diagnostics dumps over MAX_SDDUMP_MB** (Config) are not read. Recognized by `sddump` in the name: not downloaded (Normalize Ticket). Renamed: recognized by the dump's own files (`general.json` next to `file_size.csv`, `parameters_<time>.json` or `console_<time>.log`), read from the first `SDDUMP_PEEK_MB` unpacked, file names only; the rest is not unpacked. Inside another archive: recognized by name only, not unpacked. Each one gets a line for the model (\"A Checkmk support engineer reviews it\") and a line under *Needs Checkmk support* in the internal note. A dump that is read is a selection by design; the internal note lists only what went wrong with it (damaged, cut off, time ran out), not what the selection left out.\n\n**Step 2: share the prompt.** Each attachment gets an equal share of `MAX_TEXT_CHARS_TOTAL`, an archive at most `MAX_TEXT_CHARS_PER_ARCHIVE`. Attachments that need less go first; what they leave goes to the others, so a second dump (a remote site) is not left without room.\n\n**Order within one attachment** (each step for all its files before the next):\n1. File list\n2. Key files: crash.info, file_size.csv, version and site files\n3. File lists of nested archives\n4. The last 8000 characters of each current log (`LOG_END_FIRST`)\n5. Error lines of current logs\n6. Rotated logs (`.1`, `-20261101`): error lines, then their end\n7. Other files that fit whole\n8. More of each log's end, current logs first\n9. Long other files (configuration, CSV) as excerpts: start, error lines, end\n10. The start of each log\n\nOne file gets at most `MAX_TEXT_CHARS_PER_FILE`; a log: half for its end, 30% for error lines, 20% for its start. Of files with the same name (`hosts.mk` in every folder), five come in their turn, the rest after all others.\n\n**Error lines** mention error, exception, traceback, critical, fatal, fail, timeout, refused, denied, invalid, cannot, unable or warn. Lines that differ only in numbers are one kind, shown once at its first appearance: `[18504 similar lines, last at 2026-11-05 04:50:59]`. The first line shows when an error started; *last at* shows whether it still happens. At most 5000 kinds per file.\n\n**Time** (n8n 2.6.4): one dump of 99.6 MB (572 MB unpacked): 75 s. Two dumps (1.29 GB and 58 MB unpacked): 85 s. Loading a file from n8n's binary data takes about 0.6 s per MB; unpacking runs at about 40 MB/s.\n\n**n8n limits:** a Code node is stopped after 300 s; `MAX_READ_SECONDS` = 240 stops unpacking before that, with a note. The code pauses about once a second, because n8n stops a task runner that does not answer its heartbeat for 30 s (\"unresponsive\"). Risk: loading cannot be stopped once it starts, so four attachments of 100 MB each can pass 300 s and fail without an internal note.",
-        "height": 1180,
-        "width": 1840
-      },
-      "id": "1943e3a5-541a-4a49-8894-96c3ecd00030",
-      "name": "Note: Read Attachments1",
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        26464,
-        28832
-      ]
     },
     {
       "parameters": {
@@ -932,10 +811,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        28416,
-        28688
+        34976,
+        31072
       ],
-      "id": "9d3f6a4b-0c5e-4b7f-8d9e-3e4f5a6b7c99",
+      "id": "72fc959d-7395-4dc8-9f75-7ebb5b632d0d",
       "name": "Find Docs"
     },
     {
@@ -947,10 +826,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        28640,
-        28400
+        35168,
+        30912
       ],
-      "id": "1e4a7b5c-2d6f-4c8a-9e0b-4f5a6b7c8d11",
+      "id": "f5fba2dc-5e2e-488a-bbdf-2792925613a3",
       "name": "Merge References"
     },
     {
@@ -960,10 +839,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        28864,
-        28400
+        35392,
+        30928
       ],
-      "id": "2f5b8c6d-3e7a-4d9b-8f1c-5a6b7c8d9e22",
+      "id": "5ccf6bdd-b450-4f41-ba25-3128df00336e",
       "name": "Build Pick Prompt"
     },
     {
@@ -975,10 +854,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        29088,
-        28400
+        35616,
+        30928
       ],
-      "id": "3a6c9d7e-4f8b-4e0c-9a2d-6b7c8d9e0f33",
+      "id": "230bede5-b3b8-47f5-87ca-da948e33606f",
       "name": "Pick References",
       "retryOnFail": true,
       "maxTries": 2,
@@ -998,10 +877,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
       "typeVersion": 1,
       "position": [
-        29088,
-        28624
+        35616,
+        31152
       ],
-      "id": "4b7d0e8f-5a9c-4f1d-8b3e-7c8d9e0f1a44",
+      "id": "12ed1373-9d11-4fb3-9c8d-3978e6f3fbf8",
       "name": "Vertex Pick Model",
       "credentials": {
         "googleApi": {
@@ -1019,10 +898,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        30944,
-        28832
+        37472,
+        31360
       ],
-      "id": "5c8e1f9a-6b0d-4a2e-9c4f-8d9e0f1a2b55",
+      "id": "3c339666-efb2-4679-998d-8204ee35c91f",
       "name": "Note: Docs"
     },
     {
@@ -1034,11 +913,132 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        32224,
-        28832
+        38752,
+        31360
       ],
-      "id": "6d9f2a0b-7c1e-4b3f-8d5a-9e0f1a2b3c66",
+      "id": "02b06278-fe97-41f7-8871-c9e0b2b2b9c3",
       "name": "Note: Pick References"
+    },
+    {
+      "parameters": {
+        "content": "## Werks: from the customer's major version on, for their edition and product\n**Fetch Releases** reads which Checkmk and appliance versions are released (RELEASES_URL, `https://download.checkmk.com/stable_downloads.json`, 60 KB). **Fetch Werks** downloads Checkmk's werk list (WERKS_URL, `https://download.checkmk.com/all_werks.json`, about 17 MB, updated daily) on every run, so the werks are as current as checkmk.com. Checkmk offers only the whole list. The download costs no tokens; only the werks put into the prompt do. **Find Werks** filters it, in this order:\n\n1. **Version**: werks in the customer's major version or a later one. For 2.3 that is 2.3, 2.4, 2.5 and 3.0. A werk only in older major versions is left out. Version from: a dump's `general.json`, then the Jira field, then the request text (Skill Router). The version alone is enough to search. **None: no werks**, and the internal note says so.\n2. **Edition**: the customer's edition and the ones it includes. Community werks apply to every edition. Pro werks apply to Pro, Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate werks apply to Ultimate, Ultimate with Multi-Tenancy and Cloud. Ultimate with Multi-Tenancy werks and Cloud werks apply only to that edition. From the dump, then the request text. **Not known: werks of every edition**; the prompt gives each werk's edition, and the model says which editions a cited werk is for.\n3. **Product**: Checkmk werks; on an appliance also appliance werks, by its firmware version. **Not known, or no firmware version: Checkmk werks only.**\n\nAn edition, product or firmware that is not known is not mentioned in the internal note.\n\nThen Skill Router's `keywords` rank what is left. The best matches, at most MAX_WERKS, go to **Pick References**; the ones it picks go into the prompt as `<werks>` with their text. Each werk has a note about the customer's version:\n\n| Customer | Werk in | Note |\n|---|---|---|\n| 2.5.0p20 | 2.5.0p12 | already in the customer's 2.5.0p20 |\n| 2.5.0p20 | 2.5.0p22 | fixed in 2.5.0p22, a later patch release of 2.5 |\n| 2.3.0p50 | 2.4.0p39, 2.5.0p16 | not in 2.3; first in 2.4.0p39, a later major version |\n| 2.5.0p20 | 2.5.0p24 | fixed in 2.5.0p24 (not yet released) |\n| 2.4.0p40 | 2.4.0p44, 2.5.0p22 | fixed in 2.4.0p44 (not yet released); the first released version with it is 2.5.0p22 |\n| 2.5.0 | 2.5.0p22 | whether the customer has it depends on the patch level, which is not known |\n\nIf the werks are equally good matches, the ones with a fix the customer does not have yet come first. The model cites a werk only if its text explains this exact behavior. Without a list, it cites no werk numbers.\n\nThe internal note lists, under *Werks*, a missing version and any download that failed. If Fetch Releases fails, the werks are still searched, without \"not yet released\". The keywords never go to checkmk.com: the whole list is downloaded and searched here.\n",
+        "height": 1000,
+        "width": 1240
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        34912,
+        31360
+      ],
+      "id": "7dea5f3c-8066-4c23-8755-947cacf4208b",
+      "name": "Note: Werks1"
+    },
+    {
+      "parameters": {
+        "content": "## KB: checked links to sections that fit the problem\n**Fetch KB** reads every live page of the Checkmk Knowledge Base (KB_URL: the Confluence REST API of the space KB, no login; about 250 pages, 5.5 MB, about 2 s; more than 250 come in several requests). New and changed articles count at once, archived ones never; there is no list to maintain. The download costs no tokens.\n\n**Find KB** splits the pages into sections at their headings and picks two kinds, by Skill Router's keywords:\n- **problem** (`keywords`): sections that may describe the customer's problem, the best MAX_KB_SECTIONS\n- **data** (`data_keywords`): for each kind of data a reply may request (up to MAX_KB_DATA, for example *agent output*), the section whose page title and headings hold every word of \"collect agent output\"\n\n**No URL is built.** Each link is checked in this run on the page itself:\n1. The page is in the API's list of current pages, opens, and Confluence marks it current (an archived page still opens, with a banner: left out).\n2. A section anchor is used only if the page's own table of contents has that exact link, e.g. `…/9473296/How+to+collect+troubleshooting+data+for+various+issue+types#Collecting-Agent-Output`. Otherwise the link is the page, and the prompt names the section in words.\n\n**Pick References** keeps the sections that fit the request by meaning; the model gets only those, and cites one only if it solves this exact problem or gives the steps for data the reply requests; most replies have none. **Format Reply** refuses a reply with any other checkmk.atlassian.net link: it is not posted, and the internal note names the link under *Reply*.\n\nThe internal note lists under *KB* only what failed: KB_URL empty, the KB not readable, no keywords, a page left out.\n",
+        "height": 760,
+        "width": 1240
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        36192,
+        31360
+      ],
+      "id": "3ff59240-3230-47cb-ae8b-798e1939352b",
+      "name": "Note: KB1"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Setup (once)\n1. **Config**: Jira URL, GitHub repo, SKILLS_REF, COMMENT_MODE, REPLY_PUBLICLY.\n2. Credentials: Jira PAT (Get Issue); Jira Bearer token (Download Attachment, Post Reply, Post Note, Add Labels); GitHub read-only (Fetch Skills Bundle); Google service account (both Vertex models); Header Auth on **Jira Automation**, with the same header name and value as the Automation rule.\n3. Test with REPLY_PUBLICLY = false: the reply is posted as an **internal** comment and the issue gets HANDOFF_LABEL. Remove the labels to run the same ticket again.\n4. Jira Automation rule: *Issue created* in SUP, then *Send web request* (POST) to the **Jira Automation** production URL with body `{\"key\": \"{{issue.key}}\"}` (Config reads `body.key`). Activate the workflow; set REPLY_PUBLICLY = true to answer customers directly.",
+        "height": 380,
+        "width": 800
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        31568,
+        30368
+      ],
+      "id": "83e52128-d850-4656-a680-ba65dd39f040",
+      "name": "Note: Setup"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Reply and internal note\n**Write Reply** (AI Agent, no tools) writes the reply and sees the images. **Format Reply** checks it, converts it for Jira and outputs:\n- `postReply`: whether to post the reply\n- `postNote`: whether to post the internal note\n- `labels`: which labels to add\n- `problems`: why the reply was not posted\n\n| Reply | REPLY_PUBLICLY = true | REPLY_PUBLICLY = false |\n|---|---|---|\n| Passes its checks | Public comment; labels `taa-replied-publicly`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |\n| Passes its checks, a dump over MAX_SDDUMP_MB was not read | Public comment; labels `taa-replied-publicly`, `taa-needs-agent`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |\n| Model hands off (NO_REPLY) or a check fails | No comment; label `taa-needs-agent` | No comment; label `taa-needs-agent` |\n\n**Internal note** (`postNote`): an internal comment that starts with `[taa-internal-comment]`. It lists what did not reach the model, or was cut, and why, under Needs Checkmk support (dumps over MAX_SDDUMP_MB, not read), Messages, Attachments, Skills, Werks, KB, Docs, References and Reply. Its last line, after a line `---`, names the skills version (`taa-skills-<hash>` and SKILLS_REF). Plain text, no bold; setting names in monospace. Each line names the setting that caused it, for example `MAX_ATTACHMENT_MB = 100 in Config` or `MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments`. It is posted only when there is something to list, and only with COMMENT_MODE = servicedesk. Normalize Ticket, Read Attachments, Build Router Prompt and Assemble Skill Context collect the lines in their `notProcessed` output; Format Reply adds the reply's problems.\n\n**After Format Reply:** **Post Reply?** → **Post Reply** → **Post Note?** → **Post Note** → **Add Labels**. A false branch skips the next node. Add Labels always runs, so every processed ticket gets a label and the next run skips it. Remove the labels to run a ticket again.\n\n**Tested** (2026-12-04, n8n 2.6.4, stand-ins for Jira, GitHub and the model):\n\n| Run | Reply | Internal note |\n|---|---|---|\n| All attachment types, REPLY_PUBLICLY = true | public | posted: other users' comment and file, GIF, binary, PDF, sddump with digest, long log as excerpt, file over MAX_ATTACHMENT_MB |\n| Model hands off, REPLY_PUBLICLY = false | none; label `taa-needs-agent` | posted, under Reply |\n| Nothing left out or cut | public | not posted |\n| MAX_COMMENTS = 0, MAX_IMAGES = 0, small MAX_ATTACHMENT_MB and MAX_SKILL_CHARS, long description | public | posted, naming each setting |\n| sddump of 99.6 MB (572 MB unpacked, 3012 files) with the other files | public | posted: file list shortened, logs as excerpts, files not read. Read Attachments took 75 s: about 60 s to load the file from n8n, 15 s to unpack |\n| Two dumps, 1.29 GB and 58 MB unpacked, with the other files | public | posted: each dump within its share, newest log lines first. Read Attachments took 85 s |",
+        "height": 1100,
+        "width": 1520
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        34256,
+        29232
+      ],
+      "id": "428bea4f-eda2-4f17-9706-93597de82543",
+      "name": "Note: Output"
+    },
+    {
+      "parameters": {
+        "content": "## Config: every field and its possible values\n| Field | Values | Meaning |\n|---|---|---|\n| `issueKey` | expression, do not change | The issue from the Jira Automation body `key`; **Manual Test** uses the issue key at the end of the expression (change the test issue there) |\n| `isManual` | expression, do not change | `true` when started by **Manual Test**: no waiting |\n| `JIRA_BASE_URL` | URL | Jira base URL, for example `https://testjira.lan.tribe29.com` |\n| `GITHUB_OWNER`, `GITHUB_REPO` | text | The GitHub repository with the skills |\n| `SKILLS_REF` | tag, branch or commit | Which version of the skills: a tag such as `draft-v0.0.4` for production, `main` for testing |\n| `SKILLS_BUNDLE_PATH` | path | `dist/skills_bundle.json`; do not change |\n| `WERKS_URL` | URL, or empty | Checkmk's werk list, downloaded on every run: `https://download.checkmk.com/all_werks.json`. Use a mirror if n8n cannot reach download.checkmk.com. Empty = no werks (the model cites none). See the note **Werks** |\n| `RELEASES_URL` | URL, or empty | Released Checkmk and appliance versions, read on every run: `https://download.checkmk.com/stable_downloads.json`. A werk fixed in a later version shows whether that version is released. Empty or not reachable: werks are still searched, without that mark; the internal note says so |\n| `KB_URL` | URL, or empty | The Checkmk Knowledge Base, read on every run through the Confluence REST API (no login): `https://checkmk.atlassian.net/wiki/api/v2/spaces/9470121/pages?limit=250&status=current&body-format=atlas_doc_format`. Empty = no KB links (the model gives none). See the note **KB** |\n| `DOCS_URL` | URL, or empty | The Checkmk User Guide: `https://docs.checkmk.com/latest/en/`. Find Docs reads the docs' own search index on every run (latest; master for pages only it has; saas for a Checkmk Cloud customer) and links only pages and sections it checked. Empty = no docs links. See the note **Docs** |\n| `COMMENT_MODE` | `servicedesk` / any other value, e.g. `plain` | `servicedesk`: Jira Service Management API, public or internal comments. Other: plain Jira API, public comments only; with REPLY_PUBLICLY = false nothing is posted, and the internal note never is |\n| `REPLY_PUBLICLY` | `true` / `false` | `true`: public comment for the customer. `false`: internal comment for an agent |\n| `PUBLIC_REPLY_LABEL` | label, no spaces | Added after a public reply. Default `taa-replied-publicly` |\n| `HANDOFF_LABEL` | label, no spaces | Added when an agent must reply: internal reply, model handoff or failed check. Default `taa-needs-agent` |\n| `MAX_SKILLS` | `0`, `1`, `2`, ... | Topic skills the router may add. Default `3` |\n| `MAX_SKILL_CHARS` | number | Limit on the skills' text in one prompt; skills over it are not loaded. Default `300000`; lower it for models with a small context window |\n| `WAIT_MINUTES` | `0`, `0.1`, `0.5`, `1`, ... | Minutes to wait after the ticket is created, so files added in a first comment are included (`0.1` = 6 seconds). `0` = no wait. Manual Test never waits |\n| `MAX_ATTACHMENT_MB` | `0`, `1`, ... | Larger files are not downloaded. `0` = download nothing. Default `100`, Jira's upload limit (see the `uploadLimit` from `/rest/api/2/attachment/meta`) |\n| `MAX_SDDUMP_MB` | `0`, `15`, `100`, ... | A support diagnostics dump larger than this (the uploaded .tar.gz) is not read: not downloaded, or, if renamed, not unpacked. The internal note lists it under *Needs Checkmk support*; the reply says a Checkmk support engineer reviews it; a public reply gets both `PUBLIC_REPLY_LABEL` and `HANDOFF_LABEL`. Smaller dumps are read and analyzed. `0` = no dump is read; `100` (as MAX_ATTACHMENT_MB) = every dump is. Default `15` |\n| `MAX_IMAGES` | `0`, `1`, ... | Images shown to the model. `0` = none. Default `8` |\n| `MAX_COMMENTS` | `all` / `0` / `1` / `2` / ... | Reporter comments the model sees, oldest first. `all` (or empty) = every one; `0` = description only. Agents' comments are never included |\n\n**MAX_SDDUMP_MB: what happens**, for a ticket with a 20 MB and a 10 MB dump (sizes as uploaded):\n\n| Value | 20 MB dump | 10 MB dump | Public reply | Internal note | Labels |\n|---|---|---|---|---|---|\n| `0` | not read | not read | answers from the rest; names both dumps for a Checkmk support engineer | *Needs Checkmk support*: both dumps | `taa-replied-publicly`, `taa-needs-agent` |\n| `15` (default) | not read | read and analyzed | analysis from the 10 MB dump; names the 20 MB dump for a Checkmk support engineer | *Needs Checkmk support*: the 20 MB dump | `taa-replied-publicly`, `taa-needs-agent` |\n| `100` | read and analyzed | read and analyzed | analysis from both | nothing about the dumps (only real problems, such as a damaged dump) | `taa-replied-publicly` |\n\nA dump that is not read is never downloaded (`sddump` in its name) or never unpacked (renamed, or inside another archive). With REPLY_PUBLICLY = false the reply is internal and the label is `taa-needs-agent` either way.\n\nA ticket that already has PUBLIC_REPLY_LABEL or HANDOFF_LABEL is skipped. Whatever a limit leaves out is listed in the internal note, with the field's name.\n\nThe skills loaded for every ticket are set in the skills repo (`always_skills` in `package.yml`), not here. Only for a test: add a Config field `ALWAYS_SKILLS` (comma-separated skill names) to override that list in this workflow.",
+        "height": 1480,
+        "width": 1360,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        31568,
+        28848
+      ],
+      "id": "206def8d-f9ae-4994-9a5f-ecfd5f4228c5",
+      "name": "Note: Config values"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Attachments, then skills\n**Wait for Attachments** waits WAIT_MINUTES, so files the customer adds in a first comment are included.\n\n**Read Attachments** reads every attachment of the reporter before the skills are picked. Images go to the model as images (up to MAX_IMAGES). Text files, and text inside .tar.gz/.tgz/.tar/.gz/.zip, go into the prompt; long ones as excerpts. Logs get their newest lines first, then their error lines (each kind once, with its count and the time of the last one), then their start. Archives up to Jira's 100 MB limit are unpacked file by file while they stream, so memory stays low; each attachment gets an equal share of the prompt. A support diagnostics dump up to MAX_SDDUMP_MB is read and analyzed; its file_size.csv is shown as a digest. A larger one is not read (a small part of a large dump costs many tokens and seldom shows the cause): a Checkmk support engineer reviews it, and the ticket also gets HANDOFF_LABEL. A crash report (`Checkmk_Crash*.tar.gz`) is read from its crash.info; the base64 local_vars in it are decoded. PDFs, other binaries and .xz/.bz2/.7z/.rar archives are listed by name only. Details: see the note **Read Attachments** below.\n\n**Skill Router** picks up to MAX_SKILLS topic skills from their descriptions, and reads the customer's version, edition, product and firmware from the request, with keywords for the references: werks, KB and docs (see the notes **Werks**, **KB**, **Docs** and **Pick References**). The skills loaded for every ticket come from the bundle's `always_skills` (`package.yml` in the skills repo). The **reply rules** come from `cmk-consultant-reply` in the bundle at SKILLS_REF. The same skills repo also builds the chat skill `checkmk-troubleshoot-auto-assist` (README: *One skills repository, two uses*).\n\nEverything left out or cut on the way is listed in the internal note (see 3).",
+        "height": 380,
+        "width": 2080
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32992,
+        30368
+      ],
+      "id": "382e5511-0f41-4cde-9a8d-2de2d30ca87d",
+      "name": "Note: Attachments and skills"
+    },
+    {
+      "parameters": {
+        "content": "## Fixed limits (named in the internal note)\nConstants at the top of a Code node. Change them there.\n\n| Constant | Node | Value | What it limits |\n|---|---|---|---|\n| `MAX_DESCRIPTION_CHARS` | Normalize Ticket | 30000 | The description; the rest is cut |\n| `MAX_COMMENT_CHARS` | Normalize Ticket | 15000 | Each comment; the rest is cut |\n| `MAX_ROUTER_REQUEST_CHARS` | Build Router Prompt | 15000 | Request text the router sees to pick skills (the reply model sees all of it) |\n| `MAX_IMAGE_MB` | Read Attachments | 7 | One image; Gemini rejects larger ones |\n| `MAX_TEXT_CHARS_TOTAL` | Read Attachments | 600000 | File content in the prompt, all attachments together (roughly 150k to 200k tokens). Each attachment gets an equal share; what one does not need goes to the others |\n| `MAX_TEXT_CHARS_PER_FILE` | Read Attachments | 40000 | One text file or archive member; longer ones become excerpts. A log: up to half for its end, 30% for error lines, 20% for its start |\n| `MAX_TEXT_CHARS_PER_ARCHIVE` | Read Attachments | 350000 | One archive, its file list included, even when it is the only attachment |\n| `MAX_FILE_LIST_CHARS` | Read Attachments | 30000 | The file list of one archive |\n| `MAX_LISTED_FILES` | Read Attachments | 500 | Files shown in the file list of one archive |\n| `MAX_UNPACKED_MB` | Read Attachments | 4000 | Unpacked size of one archive (a 100 MB dump unpacks to 0.6 to 1.5 GB). A file cut off by it is marked as cut off |\n| `MAX_KEPT_MB` | Read Attachments | 200 | File content held in memory while an archive is unpacked, before the most useful files are chosen |\n| `MAX_NESTED_ARCHIVE_MB` | Read Attachments | 50 | An archive inside an archive; larger ones are not unpacked |\n| `MAX_ARCHIVE_DEPTH` | Read Attachments | 2 | Archives inside archives: one level is unpacked, deeper ones are not |\n| `SDDUMP_PEEK_MB` | Read Attachments | 16 | A renamed archive over `MAX_SDDUMP_MB` is unpacked this far, only to see whether its file names are a dump's. `SDDUMP_PEEK_MB` is only used for a dump the customer has renamed and over `MAX_SDDUMP_MB`: unpacked up to 16MB (or whatever value is here), only to see its file names and decide if this renamed.tar.gz is a sddump. For renamed.tar.gz under `MAX_SDDUMP_MB`, it is fully unpacked anyway, so no need `SDDUMP_PEEK_MB` |\n| `MAX_WERKS` | Find Werks | 6 | Candidate werks for Pick References, the best matches for the customer's version, edition and product |\n| `MAX_WERK_CHARS` | Find Werks | 1500 | Text of one werk; the rest is on its page |\n| `MIN_SCORE` | Find Werks | 6 | Weaker matches are left out, and so is anything below half the best match |\n| `MAX_KB_SECTIONS` | Find KB | 3 | Candidate KB sections for Pick References that may describe the problem |\n| `MAX_KB_DATA` | Find KB | 2 | Kinds of requested data with the KB section that gives their steps, one section each |\n| `MAX_KB_CHARS` | Find KB | 1500 | Text of one KB section; the rest is on its page |\n| `MIN_KB_SCORE` | Find KB | 6 | Weaker problem matches are left out, and so is anything below half the best match |\n| `MAX_DOCS_PAGES` | Find Docs | 4 | Docs pages opened for the keywords; each page is a candidate itself |\n| `MAX_NAMED_SECTIONS` | Find Docs | 2 | Sections of each such page, whose own heading names part of the request |\n| `MAX_DOCS_DATA` | Find Docs | 2 | Kinds of requested data with the docs section that gives their steps, one section each |\n| `MAX_DOCS_CHARS` | Find Docs | 1500 | Text of one docs section; the rest is on its page |\n| `MIN_DOCS_SCORE` | Find Docs | 6 | Pages scoring less, or less than a third of the best page, are not opened |\n| `MIN_SECTION_SCORE` | Find Docs | 2 | A section scoring less is not a candidate on its own; its page still is |\n| `MAX_PICK_REQUEST_CHARS` | Build Pick Prompt | 15000 | Request text Pick References reads |\n| `MAX_EXCERPT_CHARS` | Build Pick Prompt | 400 | Excerpt of each candidate Pick References reads |\n| `MAX_PICKED` | Build Pick Prompt | 3 | Picked references of each kind (werks, KB, docs) |\n| `MAX_READ_SECONDS` | Read Attachments | 240 | Time Read Attachments spends loading and unpacking all attachments; n8n stops a Code node after 300 seconds |\n\nHow these limits are used, and the order in which files get room in the prompt: see the note **Read Attachments**.\n\nAlways left out, and listed in the note: comments and attachments not added by the reporter; PDFs, binaries, other image formats and .xz/.bz2/.7z/.rar archives.",
+        "height": 1220,
+        "width": 1180
+      },
+      "id": "daef77a5-ae45-40f7-8342-16cff527491b",
+      "name": "Note: Fixed limits",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32992,
+        29120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Read Attachments: how it works\nConstants are at the top of the node's code; their values are in the note **Fixed limits**. Each line in the internal note names the constant that caused it.\n\n**Step 1: unpack.** Every attachment of the reporter is unpacked file by file while it streams (plain JavaScript, no module, no server setting). Long text files are cut down on the way, so memory stays low: about 300 MB for a dump of 1.3 GB unpacked.\n- A file that unpacking stopped inside (`MAX_UNPACKED_MB`, `MAX_READ_SECONDS`, or a damaged archive) is marked *cut off* in the file list, in its own note (\"what is shown as the end is where unpacking stopped\") and in the internal note.\n- crash.info: its base64 `local_vars` are decoded and shown as a file of their own. file_size.csv: shown as a digest.\n\n**Support diagnostics dumps over MAX_SDDUMP_MB** (Config) are not read. Recognized by `sddump` in the name: not downloaded (Normalize Ticket). Renamed: recognized by the dump's own files (`general.json` next to `file_size.csv`, `parameters_<time>.json` or `console_<time>.log`), read from the first `SDDUMP_PEEK_MB` unpacked, file names only; the rest is not unpacked. Inside another archive: recognized by name only, not unpacked. Each one gets a line for the model (\"A Checkmk support engineer reviews it\") and a line under *Needs Checkmk support* in the internal note. A dump that is read is a selection by design; the internal note lists only what went wrong with it (damaged, cut off, time ran out), not what the selection left out.\n\n**Step 2: share the prompt.** Each attachment gets an equal share of `MAX_TEXT_CHARS_TOTAL`, an archive at most `MAX_TEXT_CHARS_PER_ARCHIVE`. Attachments that need less go first; what they leave goes to the others, so a second dump (a remote site) is not left without room.\n\n**Order within one attachment** (each step for all its files before the next):\n1. File list\n2. Key files: crash.info, file_size.csv, version and site files\n3. File lists of nested archives\n4. The last 8000 characters of each current log (`LOG_END_FIRST`)\n5. Error lines of current logs\n6. Rotated logs (`.1`, `-20261101`): error lines, then their end\n7. Other files that fit whole\n8. More of each log's end, current logs first\n9. Long other files (configuration, CSV) as excerpts: start, error lines, end\n10. The start of each log\n\nOne file gets at most `MAX_TEXT_CHARS_PER_FILE`; a log: half for its end, 30% for error lines, 20% for its start. Of files with the same name (`hosts.mk` in every folder), five come in their turn, the rest after all others.\n\n**Error lines** mention error, exception, traceback, critical, fatal, fail, timeout, refused, denied, invalid, cannot, unable or warn. Lines that differ only in numbers are one kind, shown once at its first appearance: `[18504 similar lines, last at 2026-11-05 04:50:59]`. The first line shows when an error started; *last at* shows whether it still happens. At most 5000 kinds per file.\n\n**Time** (n8n 2.6.4): one dump of 99.6 MB (572 MB unpacked): 75 s. Two dumps (1.29 GB and 58 MB unpacked): 85 s. Loading a file from n8n's binary data takes about 0.6 s per MB; unpacking runs at about 40 MB/s.\n\n**n8n limits:** a Code node is stopped after 300 s; `MAX_READ_SECONDS` = 240 stops unpacking before that, with a note. The code pauses about once a second, because n8n stops a task runner that does not answer its heartbeat for 30 s (\"unresponsive\"). Risk: loading cannot be stopped once it starts, so four attachments of 100 MB each can pass 300 s and fail without an internal note.",
+        "height": 1180,
+        "width": 1840
+      },
+      "id": "7191cfdb-1d9c-454a-9e8d-5de0174a0dfd",
+      "name": "Note: Read Attachments",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32992,
+        31360
+      ]
     }
   ],
   "pinData": {},
@@ -1439,7 +1439,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "1a03b1a4-95b8-47ff-81f0-b35f5269f47d",
+  "versionId": "f0d83456-3ad5-46e0-92db-f4f64939d074",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3a1af9d9dd7dbde551223375b01a2dddfdad8c97bb70379f044ac1a5423e2cbf"
