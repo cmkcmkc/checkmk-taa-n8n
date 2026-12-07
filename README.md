@@ -4,7 +4,8 @@ An n8n workflow that answers **new** Jira Service Management tickets as a Checkm
 It reads the ticket and the customer's attachments, loads the matching skills from the skills
 repository, has a model write the reply, checks it, and posts it to the ticket, publicly or as
 an internal comment. When something in the ticket did not reach the model, or was cut, it
-also posts an internal note that says what and why.
+also posts an internal note that says what and why. When no werk explains the problem, the
+note can also point Checkmk support to places in Checkmk's source code (see *Code*).
 
 The skills and their reply rules live in a separate repository,
 [`cmkcmkc/checkmk-troubleshoot-auto-assist`](https://github.com/cmkcmkc/checkmk-troubleshoot-auto-assist).
@@ -39,6 +40,8 @@ same reply rules, topics and `content_hash`:
 | Werks | **Find Werks** downloads Checkmk's werk list and finds candidates: from the customer's major version on, for their edition and product, each with the version that brings the fix; **Pick References** keeps those that fit (see *Werks*, *References*) | The model looks them up on werks.checkmk.com with the app's web access, by the same filters; it asks for any it lacks. Without web access it cites none and still troubleshoots; asked whether a fix exists, it gives the person the werks.checkmk.com steps |
 | KB links | **Find KB** reads the live Checkmk Knowledge Base and finds candidate sections, each link checked in the run; **Pick References** keeps those that fit; **Format Reply** refuses a reply with any other KB link (see *KB*) | The model links only a KB page it opened, a section anchor only from that page's table of contents; without web access, no KB link |
 | Docs links | **Find Docs** reads the search index of the latest User Guide and finds candidate pages and sections, each link checked in the run; **Pick References** keeps those that fit; **Format Reply** refuses a reply with any other docs link (see *Docs*) | The model links only a page of the latest User Guide it opened, a section anchor only from that page's table of contents; without web access, only the support diagnostics guide and the version lifecycle overview that the skills write out |
+| Lifecycle status | **Find Code** reads the table of support periods on every run with a Checkmk version and gives the answer model the status of the customer's major version as `<lifecycle>`; not readable or unclear: none, and the internal note says so (see *Code*) | The model reads the same table with the app's web access; without it, no lifecycle notice |
+| Source code | Only for Checkmk support, in the internal note: when Pick References kept no werk and the customer's major version is in active maintenance, **Find Code**, **Pick Code Files**, **Read Code** and **Pick Code** find up to two places at the newest patch release of that major version; **Format Reply** refuses a reply that links the source code (see *Code*) | Only for an engineer who pasted a ticket, after the reply and apart from it, with web access; never for a customer |
 | Version | `SKILLS_REF`; label `taa-skills-<hash>` on the ticket | The downloaded release; the version line at the top of SKILL.md shows the hash |
 | Update | Set `SKILLS_REF` to the new tag | Download the new zip, replace the skill |
 
@@ -78,7 +81,7 @@ names `checkmk-troubleshoot-auto-assist` and a hash; the same hash as in a ticke
 
 The workflow answers **new tickets only**: one reply per ticket. Later comments from the customer are not answered.
 
-**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → three lookups side by side (Fetch Releases → Fetch Werks → Find Werks; Fetch KB → Find KB; Find Docs) → Merge References → Build Pick Prompt → Pick References → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels.
+**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → three lookups side by side (Fetch Releases → Fetch Werks → Find Werks; Fetch KB → Find KB; Find Docs) → Merge References → Build Pick Prompt → Pick References → Find Code → Search Code? → (only when it searches: Pick Code Files → Read Code → Pick Code) → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels.
 
 **Config node.** Every setting of the workflow is here; a note next to the node lists the same values.
 
@@ -94,6 +97,8 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 | `RELEASES_URL` | URL, or empty | Released Checkmk and appliance versions, read on every run: `https://download.checkmk.com/stable_downloads.json` (60 KB). Marks a fixing version that is not yet released. Empty or not readable: werks are still searched, without that mark. See *Werks* |
 | `KB_URL` | URL, or empty | The Checkmk Knowledge Base, read on every run through the Confluence REST API, no login: `https://checkmk.atlassian.net/wiki/api/v2/spaces/9470121/pages?limit=250&status=current&body-format=atlas_doc_format` (about 250 pages, 5.5 MB). Empty = no KB links. See *KB* |
 | `DOCS_URL` | URL, or empty | The Checkmk User Guide, in English, latest: `https://docs.checkmk.com/latest/en/`. **Find Docs** reads the docs' own search index on every run (`latest/lunr.index.en.js`, about 2 MB; also `master` for pages only the version in development has; `saas` instead for a Checkmk Cloud customer) and links only pages and sections it checked. Empty, or any other value: no docs links, and the internal note says so. See *Docs* |
+| `CODE_REPO` | `owner/name`, or empty | Checkmk's source code on GitHub: `Checkmk/checkmk`. Searched only when Pick References kept no werk and the customer's major version is in active maintenance; the places found go only into the internal note, never into the reply. Empty = no code search, and the internal note says so. See *Code* |
+| `LIFECYCLE_URL` | URL, or empty | The table of support periods: `https://docs.checkmk.com/latest/en/cmk_versions.html#support_periods`, read on every run that has a Checkmk version. Gives the answer model the lifecycle status of the customer's major version, and decides whether the code is searched (only in active maintenance). Empty or not readable: no lifecycle notice and no code search; the internal note says so. See *Code* |
 | `COMMENT_MODE` | `servicedesk` / any other value, e.g. `plain` | `servicedesk`: Jira Service Management API (`/rest/servicedeskapi/request/{key}/comment`), public or internal comments. Other: plain Jira API (`/rest/api/2/issue/{key}/comment`), public comments only; with `REPLY_PUBLICLY = false` nothing is posted, and the internal note never is |
 | `REPLY_PUBLICLY` | `true` / `false` | `true`: the reply is a public comment for the customer. `false`: an internal comment, for an agent to review and send |
 | `PUBLIC_REPLY_LABEL` | label, no spaces | Added after a public reply. Default `taa-replied-publicly` |
@@ -128,9 +133,9 @@ To test, set `REPLY_PUBLICLY = false`: replies arrive as internal comments. Remo
 | Fetch Skills Bundle | n8n *GitHub API* credential with a fine-grained token: read-only *Contents* on the skills repo |
 | Vertex Router Model, Vertex Pick Model, Vertex Answer Model | The credential of the LLM vendor you chose for each node |
 
-The n8n host must be able to reach `api.github.com`, `download.checkmk.com` for the werks (see `WERKS_URL` and `RELEASES_URL`), `checkmk.atlassian.net` for the KB (see `KB_URL`), and `docs.checkmk.com` for the User Guide (see `DOCS_URL`). If it cannot, mirror the repo to GCS or an internal Git server and change only the URL in **Fetch Skills Bundle**.
+The n8n host must be able to reach `api.github.com`, `download.checkmk.com` for the werks (see `WERKS_URL` and `RELEASES_URL`), `checkmk.atlassian.net` for the KB (see `KB_URL`), `docs.checkmk.com` for the User Guide and the support periods (see `DOCS_URL` and `LIFECYCLE_URL`), and `github.com` and `raw.githubusercontent.com` for the source code (see `CODE_REPO`). If it cannot, mirror the repo to GCS or an internal Git server and change only the URL in **Fetch Skills Bundle**.
 
-**Models.** The three models are set in their own nodes and can be switched independently. Use a small, fast model for the router and for **Pick References**, and the strongest available model that reads images for the answer. **Write Reply** is an AI Agent node without tools: it makes one model call and passes every image on its input to the model. See *Switching models*.
+**Models.** The three models are set in their own nodes and can be switched independently. Use a small, fast model for the router and for **Vertex Pick Model**, which serves **Pick References**, **Pick Code Files** and **Pick Code** (Pick Code Files reads a file list of 30,000 to 40,000 tokens, so its context window must be well above 50,000 tokens), and the strongest available model that reads images for the answer. **Write Reply** is an AI Agent node without tools: it makes one model call and passes every image on its input to the model. See *Switching models*.
 
 **Trigger: a Jira Automation rule.** In the SUP project, create a rule:
 
@@ -278,9 +283,44 @@ The lookups match words, not meaning. **Pick References** (its own model, **Vert
 - Pick References decides what the customer may be sent a link to. Check its choices with `REPLY_PUBLICLY = false` on a few test tickets, in the output of **Assemble Skill Context** (`werkIds`, `kbUrls`, `docsUrls`) and in the `why` of each entry in its user prompt.
 - Another source later: a lookup between **Skill Router** and **Merge References** (one more input) that returns candidates like the others, and a line in `kinds` in **Build Pick Prompt**.
 
+## Code
+
+Checkmk's source code is public (`https://github.com/Checkmk/checkmk`), and sometimes it shows why a problem happens when no werk explains it. The workflow gives it only to Checkmk support, in the internal note under *Code*: the answer model never sees it, and **Format Reply** refuses a reply that links github.com/Checkmk/checkmk or raw.githubusercontent.com/Checkmk/checkmk (not posted; the ticket gets `HANDOFF_LABEL`, and the note names the link under *Reply*).
+
+**Find Code** runs after **Pick References**. It searches only if all of these hold, checked in this order:
+
+| Check | If not |
+|---|---|
+| `CODE_REPO` is set, as `owner/name` | No search; the note says so |
+| Pick References kept no werk. If it gave no usable answer, no werk reached the reply, so the search goes ahead | No search and no note: the werk explains the problem |
+| The customer's version is known: a dump's `general.json`, the Jira field *Checkmk version*, the request text (as for the werks) | No search; the note says so |
+| The customer's major version is in active maintenance today, read from `LIFECYCLE_URL` (see *Lifecycle* below) | No search; the note gives the date active maintenance ended and the page, or why the status is not known |
+
+When it searches:
+
+1. **Find Code** takes the newest patch release of the customer's major version, not their own: a fix may be in a later patch release. It reads the tags with git's HTTP protocol (`https://github.com/<CODE_REPO>.git/info/refs?service=git-upload-pack`, about 220 KB, outside GitHub's API quota) and takes the highest `v<major>p<n>` without `-rc`, for example v2.4.0p42 for a customer on 2.4.0p30. It lists the files at that tag through the GitHub API (`https://api.github.com/repos/<CODE_REPO>/git/trees/<tag>?recursive=1`, one call, about 9 MB) and keeps only code files that can decide how Checkmk behaves: tests, build and packaging files, documentation, translations, third-party code, werks (`.werks`) and the browser front end (`packages/cmk-frontend`, `packages/cmk-frontend-vue`, `packages/cmk-shared-typing`) are left out. About 5,700 files remain for 2.4 and 6,500 for 2.5, listed by folder (30,000 to 40,000 tokens). Files that a traceback or crash report in the request names are taken directly, up to `MAX_TRACEBACK_FILES`.
+2. **Pick Code Files** (Vertex Pick Model) reads the request and the file list and picks up to `MAX_CODE_FILES` files by meaning. There is no word search, because code rarely uses the customer's words, and no list of files to maintain.
+3. **Read Code** opens the traceback's files and the picked ones at the tag (`raw.githubusercontent.com`, outside the API quota) and makes an outline of each: classes and functions with their line numbers and the first line of their docstrings, for Python also the errors it raises, and the agent's section headers (`<<<...>>>`). It reads Python, shell, PowerShell, Rust, Go, C and C++, VBScript, Perl and batch files; a file without definitions shows its first lines.
+4. **Pick Code** (Vertex Pick Model) picks up to `MAX_CODE_LINKS` places from the outlines. **Format Reply** keeps only a line that is in an outline, and links it as `https://github.com/<CODE_REPO>/blob/<tag>/<path>#L<line>`.
+
+The note's *Code* part then looks like this:
+
+```
+Code:
+- For Checkmk support, not in the reply: Checkmk's source code at v2.4.0p42, the newest patch release of Checkmk 2.4.0; the customer has 2.4.0p30.
+- cmk/gui/userdb/ldap_connector.py, line 517 (def _bind(self, user_dn: str, password_id: password_store.PasswordId, catch: ...): the bind to the LDAP server, where the traceback in the request ends with SERVER_DOWN https://github.com/Checkmk/checkmk/blob/v2.4.0p42/cmk/gui/userdb/ldap_connector.py#L517
+```
+
+**Lifecycle.** Find Code reads the table "Product lifecycle of stable versions" at `LIFECYCLE_URL` on every run that has a Checkmk version, whether or not it searches code, and keeps nothing from it: the status changes with the date, so neither the workflow nor the skills list it. It compares today's date with the dates of the customer's major version: before *End of active maintenance*, active maintenance; after that and before *End of passive maintenance*, passive maintenance (only versions up to 2.3.0 have one); after that, or when the table shows no passive date (n/a, from 2.4.0 on), or for a version older than every version in the table, end of life. **Assemble Skill Context** gives the answer model this status with its dates as `<lifecycle>`, for the lifecycle notice of topic `cmk-version-lifecycle`; it replaces any status written in older skills. If `LIFECYCLE_URL` is empty, the page cannot be read, or the table does not make the status clear (for example, a version newer than every version listed), the model gets no `<lifecycle>` and gives no lifecycle notice, no code is searched, and the note says so under *Code*, even when a werk was kept.
+
+- The commercial editions' own components are not in the public repository: the CMC, the Livestatus proxy, DCD and reporting. For them, the note usually says that no file fits.
+- Find Code uses no GitHub credential. GitHub allows 60 API calls an hour per IP address without a token, shared with everything else on that address; each search makes one. Over the limit, the note says the files could not be listed; the reply is not affected.
+- If Pick Code Files or Pick Code fails, or names a file or line that does not exist, the note says so and gives no link for it. The reply is not affected.
+- Check the places with `REPLY_PUBLICLY = false` on a few test tickets: in the note, and in the output of **Find Code** (`tag`, `traceback`, `listedFiles`), **Read Code** (`opened`) and **Pick Code**.
+
 ## Internal note
 
-When something in the ticket did not reach the model, or reached it only in part, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, has up to nine parts, and ends with the skills version after a line `---` (`taa-skills-<hash> (SKILLS_REF = <tag> in Config)`). The parts:
+When something in the ticket did not reach the model, or reached it only in part, or when the code search found places for Checkmk support (see *Code*), **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, has up to ten parts, and ends with the skills version after a line `---` (`taa-skills-<hash> (SKILLS_REF = <tag> in Config)`). The parts:
 
 - **Needs Checkmk support**: support diagnostics dumps over `MAX_SDDUMP_MB`, not read; an agent reviews them.
 - **Messages**: comments left out by `MAX_COMMENTS` or because another user wrote them, and a description or comment cut to its first characters.
@@ -290,6 +330,7 @@ When something in the ticket did not reach the model, or reached it only in part
 - **KB**: the KB not searched (`KB_URL` empty, not readable, no keywords), or a page left out because it is archived or did not open.
 - **Docs**: the docs not searched (`DOCS_URL` empty or not the latest English docs, the index not readable, no keywords), pages only in `master` not searched, or a page left out because it did not open or has another title.
 - **References**: Pick References gave no usable answer, so no werk, KB or docs link was offered; or it saw only the start of a long request.
+- **Code**: for Checkmk support only, never in the reply: up to `MAX_CODE_LINKS` places in Checkmk's source code, each with its link; or why the code was not searched (`CODE_REPO` empty, no version, the version not in active maintenance, GitHub not readable) or why no place was found; and a lifecycle status that could not be read. Nothing when a werk was kept and the status was read. See *Code*.
 - **Reply**: why the reply was not posted (a handoff or a failed check).
 
 Each line names the setting that caused it, as `NAME = value in Config` or `NAME = value in <node>`. Config fields are in the table above; the other limits are constants at the top of the named Code node:
@@ -326,6 +367,13 @@ Each line names the setting that caused it, as `NAME = value in Config` or `NAME
 | `MAX_PICK_REQUEST_CHARS` | Build Pick Prompt | 15000 | Request text Pick References reads |
 | `MAX_EXCERPT_CHARS` | Build Pick Prompt | 400 | Excerpt of each candidate Pick References reads |
 | `MAX_PICKED` | Build Pick Prompt | 3 | Picked references of each kind (werks, KB, docs) |
+| `MAX_CODE_FILES` | Find Code | 5 | Files Pick Code Files may pick; files a traceback names are opened as well |
+| `MAX_TRACEBACK_FILES` | Find Code | 3 | Files named in a traceback in the request, opened in any case |
+| `MAX_CODE_REQUEST_CHARS` | Find Code | 15000 | Request text Pick Code Files and Pick Code read |
+| `MAX_CODE_LINKS` | Read Code | 2 | Places in the code Pick Code may pick, for the internal note |
+| `MAX_FILE_OUTLINE_CHARS` | Read Code | 16000 | Outline of one file; a longer one loses its docstrings, then its end (functions a traceback names stay) |
+| `MAX_OUTLINE_CHARS` | Read Code | 48000 | Outlines of all files together: an equal share each; what one does not need goes to the others |
+| `MAX_PLAIN_LINES` | Read Code | 40 | A file without definitions (a script or a configuration example) shows its first lines |
 | `MAX_READ_SECONDS` | Read Attachments | 240 | Time Read Attachments spends loading and unpacking all attachments; n8n stops a Code node after 300 seconds |
 
 An example:
@@ -377,7 +425,7 @@ Until then, test with tickets the reporter creates, or attach the files as the r
 
 - A ticket that already has `PUBLIC_REPLY_LABEL` or `HANDOFF_LABEL` is skipped.
 - A support diagnostics dump over `MAX_SDDUMP_MB` is not read. The reply is still posted, and the ticket gets `HANDOFF_LABEL` as well (see *Support diagnostics dumps*).
-- Before posting, **Format Reply** blocks a reply that is empty, looks like JSON, mentions another ticket number, refers to other customers or internal notes, or promises a next step (escalation to the development team, "once we have ..."). Nothing is posted and the ticket gets `HANDOFF_LABEL`.
+- Before posting, **Format Reply** blocks a reply that is empty, looks like JSON, mentions another ticket number, refers to other customers or internal notes, links Checkmk's source code (see *Code*), or promises a next step (escalation to the development team, "once we have ..."). Nothing is posted and the ticket gets `HANDOFF_LABEL`.
 - When the model cannot answer correctly without content it cannot see, such as a PDF, it answers `NO_REPLY` (never because of a dump over `MAX_SDDUMP_MB`; see above). Then nothing is posted and the ticket gets `HANDOFF_LABEL`, so an agent picks it up.
 
 ## How skills are loaded
@@ -394,7 +442,8 @@ Scripts inside skills (`.py`, `.sh`) are not executed. The bundle lists them, an
 ## Switching models
 
 - The router model sees only each skill's name and description; the pick model sees the
-  request and short excerpts of the reference candidates; the answer model gets the selected
+  request and short excerpts of the reference candidates, and for the code search the file
+  list and the outlines of the opened files; the answer model gets the selected
   skills. All three are set in their own nodes and can be switched independently, to any
   vendor n8n supports. The skills stay the same.
 - The workflow takes the reply rules from `cmk-consultant-reply` in the bundle (newer bundles
