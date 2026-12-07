@@ -30,7 +30,7 @@ same reply rules, topics and `content_hash`:
 
 | | This workflow | Chat users |
 |---|---|---|
-| File | `dist/skills_bundle.json`, read at `SKILLS_REF` on every run | `checkmk-troubleshoot-auto-assist.zip` (one skill), or `checkmk-troubleshoot-auto-assist.md` with `system_prompt.md`, from the release page |
+| File | `dist/skills_bundle.json`, read at `SKILLS_REF` on every run | `checkmk-troubleshoot-auto-assist.zip` (one skill), or `checkmk-troubleshoot-auto-assist.md` with `system_prompt.md`, downloaded at the same tag |
 | Where | n8n | Claude, ChatGPT, Gemini, a self-hosted LLM: imported once per release |
 | Reply rules | First in the system prompt, always | In the skill's SKILL.md, used whenever the skill is |
 | Topics | The router picks up to `MAX_SKILLS` by description | The model picks them from the topic list in SKILL.md |
@@ -50,14 +50,14 @@ So that both keep working:
 - Change skill text only in the skills repository, and keep n8n out of it: chat users get the
   same text. Instructions only for this workflow belong in **Assemble Skill Context**.
 - Change the list of skills for every ticket only in `package.yml` of the skills repository
-  (its README, *Skills for every request*), then release and set `SKILLS_REF`. Only for a
+  (its INTERNAL.md, *`always_skills`*), then tag a new version and set `SKILLS_REF`. Only for a
   test, a Config field `ALWAYS_SKILLS` (comma-separated skill names) overrides that list in
   this workflow; remove it after the test.
-- Release with a `skills-v*` tag: this workflow reads the bundle at the tag, and chat users
-  get the zip from its release page. A `draft-v*` tag has no release page; use it to test this
-  workflow first.
+- Version with a `skills-v*` tag: this workflow reads the bundle at the tag, and chat users
+  download the zip at the same tag. A release page is optional and made only by hand. Use a
+  `draft-v*` tag to test this workflow first.
 - Before a release, test both: this workflow with `REPLY_PUBLICLY = false` on a few test
-  tickets, and the zip in one chat app (skills repository README, *Use in a chat app*).
+  tickets, and the zip in one chat app (skills repository README, *Import the skill*).
 
 **Check that the skills are used in n8n:**
 
@@ -454,13 +454,13 @@ Scripts inside skills (`.py`, `.sh`) are not executed. The bundle lists them, an
 - Gemini 3 models: keep the temperature at 1, as Google recommends. Other models: use a low
   temperature (0 to 0.3) for the answer model, and 0 for the router and the pick model.
 - Before a new model answers customers, run it with `REPLY_PUBLICLY = false` against a few test
-  tickets and check its replies with the checklist in the skills repository's README
-  (*Before customers see replies*).
+  tickets and check its replies with the checklist in the skills repository's INTERNAL.md
+  (*Before you trust a new setup*).
 
 ## Updating the skills version
 
-The skills are versioned with tags in the skills repository (its README, *Build, test,
-release*, has the steps). To use a new version, set `SKILLS_REF` in **Config** to the new tag.
+The skills are versioned with tags in the skills repository (its INTERNAL.md, *Make a new
+version*, has the steps). To use a new version, set `SKILLS_REF` in **Config** to the new tag.
 If the tag was moved rather than created, nothing needs to change here: the next run reads the
 new commit.
 
