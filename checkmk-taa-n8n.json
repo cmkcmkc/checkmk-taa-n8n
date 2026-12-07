@@ -6,10 +6,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        31584,
-        30832
+        52784,
+        39408
       ],
-      "id": "80c680cf-9439-4829-b5d0-b324ea288d4b",
+      "id": "76a5e036-1d8b-4d6a-847c-fb4b49419bc2",
       "name": "Manual Test"
     },
     {
@@ -41,10 +41,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        37632,
-        30928
+        58832,
+        39504
       ],
-      "id": "8a673398-d08b-4e36-b7f6-7c52376cbdbf",
+      "id": "50a3fcd9-3d7e-48fe-b1d0-a2c50a85850e",
       "name": "Post Reply?"
     },
     {
@@ -54,7 +54,7 @@
             {
               "id": "e1bb7d73-3e77-4f27-a4f7-8fc0bfb24845",
               "name": "issueKey",
-              "value": "={{ $json.body?.key || ($json.body ? '' : 'SUP-30941') }}",
+              "value": "={{ $json.body?.key || ($json.body ? '' : 'SUP-30948') }}",
               "type": "string"
             },
             {
@@ -84,7 +84,7 @@
             {
               "id": "4e2aa87b-8ed8-4430-8f4e-ef0d2cecf141",
               "name": "SKILLS_REF",
-              "value": "draft-v0.0.2",
+              "value": "skills-v0.0.2",
               "type": "string"
             },
             {
@@ -202,10 +202,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        31808,
-        30928
+        53008,
+        39504
       ],
-      "id": "caf60642-04af-42af-b1a9-5ec54d7efd2f",
+      "id": "07a07792-79fc-4957-a5c2-c2ed73e48bc0",
       "name": "Config"
     },
     {
@@ -218,10 +218,10 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        32256,
-        30928
+        53456,
+        39504
       ],
-      "id": "cd9f33cb-e514-4f46-8914-bfd2a3beeb33",
+      "id": "47412cf6-f31d-4f88-b25a-48124fd99ae8",
       "name": "Get Issue",
       "credentials": {
         "jiraSoftwareServerPatApi": {
@@ -237,10 +237,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        32480,
-        30928
+        53680,
+        39504
       ],
-      "id": "8a0aa67f-7070-4ec2-8be9-166fa1457d51",
+      "id": "91c93d97-a00a-4a61-9e42-5d3cb1c81cf6",
       "name": "Normalize Ticket"
     },
     {
@@ -281,10 +281,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        33824,
-        30928
+        55024,
+        39504
       ],
-      "id": "f0ade3b8-b242-4511-9b3c-9643fd6078f5",
+      "id": "3cd12061-b2e1-40b9-84e7-f97fa6ffc5cb",
       "name": "Fetch Skills Bundle",
       "retryOnFail": true,
       "maxTries": 3,
@@ -302,10 +302,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        34048,
-        30928
+        55248,
+        39504
       ],
-      "id": "cf0c8c07-8d11-4a97-ad11-de90e3d324df",
+      "id": "df8ca0e9-4b36-4603-96b6-755f8dcbeedc",
       "name": "Build Router Prompt"
     },
     {
@@ -317,10 +317,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        34272,
-        30928
+        55472,
+        39504
       ],
-      "id": "04e04711-7258-4b07-987e-399704ad6ad1",
+      "id": "153ee0cd-93f3-450f-a7f6-8a3e58e0ba21",
       "name": "Skill Router",
       "retryOnFail": true,
       "maxTries": 3
@@ -339,10 +339,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
       "typeVersion": 1,
       "position": [
-        34272,
-        31152
+        55472,
+        39728
       ],
-      "id": "531cc93b-2693-406e-99aa-b715706a92f1",
+      "id": "6ea41468-eff5-4958-b7c7-41ba554d7497",
       "name": "Vertex Router Model",
       "credentials": {
         "googleApi": {
@@ -358,10 +358,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        37024,
-        30928
+        58224,
+        39504
       ],
-      "id": "89ec27f5-80f1-4a7e-aadd-24947cf10f12",
+      "id": "bbd53f5a-d39f-4c19-be3c-32b93a8d4c8e",
       "name": "Assemble Skill Context"
     },
     {
@@ -379,10 +379,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
       "typeVersion": 1,
       "position": [
-        37184,
-        31152
+        58384,
+        39728
       ],
-      "id": "40601192-1154-47d4-9d9e-aa4bb9abdd85",
+      "id": "e75d2047-2189-44e6-9efa-6f5d2f62ef14",
       "name": "Vertex Answer Model",
       "credentials": {
         "googleApi": {
@@ -400,10 +400,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        31584,
-        31024
+        52784,
+        39600
       ],
-      "id": "bd393ba0-32ff-48f2-a1e6-404d27f76658",
+      "id": "223fde5e-e621-4a7a-a92d-779639ac663b",
       "name": "Jira Automation",
       "webhookId": "a44b8ff6-808f-482e-a279-28be3aa789d4"
     },
@@ -415,10 +415,10 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        32032,
-        30928
+        53232,
+        39504
       ],
-      "id": "63193485-4714-4532-b570-56aadc3983ff",
+      "id": "0239ff82-e5a7-4215-8aeb-9cc278f15ce3",
       "name": "Wait for Attachments",
       "webhookId": "5c1f6a2e-3b7d-4e9a-8f10-2a3b4c5d6e7f"
     },
@@ -450,10 +450,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        32704,
-        30928
+        53904,
+        39504
       ],
-      "id": "f75e84ff-85ff-4997-88da-1ec3081d3d6e",
+      "id": "69bae84e-f17c-47b2-b624-0e440fddd2f3",
       "name": "Should Reply?"
     },
     {
@@ -461,10 +461,10 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        32928,
-        31152
+        54128,
+        39728
       ],
-      "id": "291e5895-0b6c-42e7-967c-ccaa46150e12",
+      "id": "a2420559-b94f-4b19-b9d5-1f79f9a1b024",
       "name": "Skip"
     },
     {
@@ -494,10 +494,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        32928,
-        30928
+        54128,
+        39504
       ],
-      "id": "269fd15c-d3d0-4d8f-9c38-71611726a179",
+      "id": "8cf9ee02-dd56-4df9-b1f4-b1564d24f436",
       "name": "Has Attachments?"
     },
     {
@@ -508,10 +508,10 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        33152,
-        30832
+        54352,
+        39408
       ],
-      "id": "9be5d6dd-1b63-41a2-848b-cab1f8284803",
+      "id": "2b0fb20a-c44f-4f06-aeee-2c3558f7d376",
       "name": "Split Attachments"
     },
     {
@@ -530,10 +530,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        33376,
-        30832
+        54576,
+        39408
       ],
-      "id": "00f024a2-a81b-4e54-93b9-bbfa47e7180a",
+      "id": "774a83ce-9c5f-417f-9f7d-9488a243abab",
       "name": "Download Attachment",
       "retryOnFail": true,
       "maxTries": 2,
@@ -552,10 +552,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        33600,
-        30928
+        54800,
+        39504
       ],
-      "id": "e4217172-5ef5-44ce-89e4-15494fdee4b0",
+      "id": "8152bcc0-08a8-43f8-af50-6f3c4ffb5d22",
       "name": "Read Attachments"
     },
     {
@@ -570,10 +570,10 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        37184,
-        30928
+        58384,
+        39504
       ],
-      "id": "371267ca-42cc-4d6a-851a-eb2c46f1adf7",
+      "id": "cac6669f-f331-4a75-afce-a1c4a26e3d45",
       "name": "Write Reply",
       "retryOnFail": true,
       "maxTries": 3
@@ -585,10 +585,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        37472,
-        30928
+        58672,
+        39504
       ],
-      "id": "52b5e09d-aa4b-49c4-8bd6-12f0c2545010",
+      "id": "79e00b6d-619b-45ea-84e0-40a2e20566a9",
       "name": "Format Reply"
     },
     {
@@ -605,10 +605,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        37856,
-        30832
+        59056,
+        39408
       ],
-      "id": "3864dfff-835b-4dcc-9fd1-1ac4e6c4b5bb",
+      "id": "a3f3a93a-063b-4ad5-b0f1-1a44cdbfc7ff",
       "name": "Post Reply",
       "retryOnFail": true,
       "maxTries": 2,
@@ -633,10 +633,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        38528,
-        30928
+        59728,
+        39504
       ],
-      "id": "174d8c42-9f36-4be4-aa3f-67341b99ee94",
+      "id": "179427db-fb87-4377-a962-a510b3c85699",
       "name": "Add Labels",
       "credentials": {
         "httpBearerAuth": {
@@ -674,10 +674,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        38080,
-        30928
+        59280,
+        39504
       ],
-      "id": "e68564c7-368d-4ec2-bd9e-8deb33682854",
+      "id": "dc7ba1e2-5827-426a-a83c-3bf6d1aa4a39",
       "name": "Post Note?"
     },
     {
@@ -694,10 +694,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        38304,
-        30832
+        59504,
+        39408
       ],
-      "id": "adc2a5d6-c522-415e-8222-8187d5ff0a17",
+      "id": "2113ba8c-f41c-46a7-a21e-627239cf01e4",
       "name": "Post Note",
       "retryOnFail": true,
       "maxTries": 2,
@@ -723,10 +723,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        34592,
-        30784
+        55792,
+        39360
       ],
-      "id": "cac2a8e5-6361-487a-bccb-b97d709751bd",
+      "id": "a46f6733-f2b4-4b7f-9c70-ea341883478e",
       "name": "Fetch Releases",
       "retryOnFail": true,
       "maxTries": 2,
@@ -747,10 +747,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        34784,
-        30784
+        55984,
+        39360
       ],
-      "id": "bfe4daa0-be62-4083-92a0-decfb14b243f",
+      "id": "07bfb79d-20cd-4e81-a923-88976b29e812",
       "name": "Fetch Werks",
       "retryOnFail": true,
       "maxTries": 2,
@@ -763,10 +763,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        34976,
-        30784
+        56176,
+        39360
       ],
-      "id": "bc826f70-3f6d-41ed-945b-edb542d068ef",
+      "id": "cfcf291d-f972-4309-b2c5-676809c58a25",
       "name": "Find Werks"
     },
     {
@@ -794,10 +794,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        34784,
-        30928
+        55984,
+        39504
       ],
-      "id": "8ce30592-8b4b-4fbc-9621-c82c9cd86396",
+      "id": "996850d6-a742-431b-b9f5-84f47ca19978",
       "name": "Fetch KB",
       "retryOnFail": true,
       "maxTries": 2,
@@ -810,10 +810,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        34976,
-        30928
+        56176,
+        39504
       ],
-      "id": "4b75c6e0-42ff-4538-88de-e80516ff5734",
+      "id": "6eda5a06-f2e1-4d7c-a715-6a2861ea9bdb",
       "name": "Find KB"
     },
     {
@@ -823,10 +823,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        34976,
-        31072
+        56176,
+        39648
       ],
-      "id": "72fc959d-7395-4dc8-9f75-7ebb5b632d0d",
+      "id": "3c17df9a-4874-4e4a-9469-c1adf156ba6b",
       "name": "Find Docs"
     },
     {
@@ -838,10 +838,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        35168,
-        30912
+        56368,
+        39488
       ],
-      "id": "f5fba2dc-5e2e-488a-bbdf-2792925613a3",
+      "id": "c20698d8-30d9-4a63-9261-c8c06019024e",
       "name": "Merge References"
     },
     {
@@ -851,10 +851,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35392,
-        30928
+        56592,
+        39504
       ],
-      "id": "5ccf6bdd-b450-4f41-ba25-3128df00336e",
+      "id": "28624ea2-03a3-4676-9b16-d3fd3b5aff10",
       "name": "Build Pick Prompt"
     },
     {
@@ -866,10 +866,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        35616,
-        30928
+        56816,
+        39504
       ],
-      "id": "230bede5-b3b8-47f5-87ca-da948e33606f",
+      "id": "2e85f99f-0032-4bfb-999e-e9fdcd6d3039",
       "name": "Pick References",
       "retryOnFail": true,
       "maxTries": 2,
@@ -889,10 +889,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
       "typeVersion": 1,
       "position": [
-        35616,
-        31152
+        56816,
+        39728
       ],
-      "id": "12ed1373-9d11-4fb3-9c8d-3978e6f3fbf8",
+      "id": "a2083d80-dfa5-476e-add4-48742da868b0",
       "name": "Vertex Pick Model",
       "credentials": {
         "googleApi": {
@@ -910,10 +910,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        37472,
-        31360
+        58672,
+        39936
       ],
-      "id": "3c339666-efb2-4679-998d-8204ee35c91f",
+      "id": "7a967dde-bbee-4694-aa91-17df17bb4741",
       "name": "Note: Docs"
     },
     {
@@ -925,10 +925,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        38752,
-        31360
+        59952,
+        39936
       ],
-      "id": "02b06278-fe97-41f7-8871-c9e0b2b2b9c3",
+      "id": "dacc9f4e-0d5b-471d-afe3-2296f27b58fd",
       "name": "Note: Pick References"
     },
     {
@@ -940,10 +940,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        34912,
-        31360
+        56112,
+        39936
       ],
-      "id": "7dea5f3c-8066-4c23-8755-947cacf4208b",
+      "id": "8c57ae5c-275b-46a0-bea9-ac72703a3e2d",
       "name": "Note: Werks1"
     },
     {
@@ -955,10 +955,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        36192,
-        31360
+        57392,
+        39936
       ],
-      "id": "3ff59240-3230-47cb-ae8b-798e1939352b",
+      "id": "c6620e3d-c7ce-4a51-bed6-d17df88dd7c7",
       "name": "Note: KB1"
     },
     {
@@ -970,10 +970,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        31568,
-        30368
+        52768,
+        38944
       ],
-      "id": "83e52128-d850-4656-a680-ba65dd39f040",
+      "id": "9c9267f1-ce0f-4906-a65a-a451566ed9a3",
       "name": "Note: Setup"
     },
     {
@@ -985,10 +985,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        34256,
-        29232
+        55456,
+        37808
       ],
-      "id": "428bea4f-eda2-4f17-9706-93597de82543",
+      "id": "e6d5acd8-cf53-4d40-9e84-ca96c79cf48e",
       "name": "Note: Output"
     },
     {
@@ -1001,10 +1001,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        31568,
-        28848
+        52768,
+        37424
       ],
-      "id": "206def8d-f9ae-4994-9a5f-ecfd5f4228c5",
+      "id": "6bb90658-9492-48ce-9dff-1b079ade1dc4",
       "name": "Note: Config values"
     },
     {
@@ -1016,10 +1016,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        32992,
-        30368
+        54192,
+        38944
       ],
-      "id": "382e5511-0f41-4cde-9a8d-2de2d30ca87d",
+      "id": "ecca10a3-03da-43e3-9ed7-342a3fc4fab9",
       "name": "Note: Attachments and skills"
     },
     {
@@ -1028,13 +1028,13 @@
         "height": 1220,
         "width": 1180
       },
-      "id": "daef77a5-ae45-40f7-8342-16cff527491b",
+      "id": "077eb5fc-d911-49d3-82cf-ddb67e46666a",
       "name": "Note: Fixed limits",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        32992,
-        29120
+        54192,
+        37696
       ]
     },
     {
@@ -1043,13 +1043,13 @@
         "height": 1180,
         "width": 1840
       },
-      "id": "7191cfdb-1d9c-454a-9e8d-5de0174a0dfd",
+      "id": "32f73e1f-c76d-4306-9bda-d77195244581",
       "name": "Note: Read Attachments",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        32992,
-        31360
+        54192,
+        39936
       ]
     },
     {
@@ -1059,10 +1059,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        35840,
-        30928
+        57040,
+        39504
       ],
-      "id": "8d3b2e4a-0f6c-4b9d-85e7-4a1f9b3c2d63",
+      "id": "9aaba6c3-c60b-421d-b925-0d22885333ef",
       "name": "Find Code",
       "onError": "continueRegularOutput"
     },
@@ -1095,10 +1095,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        36064,
-        30928
+        57264,
+        39504
       ],
-      "id": "af5d4a6c-2b8e-4d1f-a709-6c3b1d5e4f85",
+      "id": "591ed43c-a53d-49d3-9570-7dbabd4ef09d",
       "name": "Search Code?"
     },
     {
@@ -1110,10 +1110,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        36288,
-        30752
+        57488,
+        39328
       ],
-      "id": "b06e5b7d-3c9f-4e2a-b81a-7d4c2e6f5a96",
+      "id": "0918434b-2a94-479c-a66f-fee92076624b",
       "name": "Pick Code Files",
       "retryOnFail": true,
       "maxTries": 2,
@@ -1126,10 +1126,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        36512,
-        30752
+        57712,
+        39328
       ],
-      "id": "c17f6c8e-4d0a-4f3b-82c2-8e5d3f7a6b07",
+      "id": "1976a73b-4575-4931-90e7-a1924840288e",
       "name": "Read Code",
       "onError": "continueRegularOutput"
     },
@@ -1142,10 +1142,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        36736,
-        30752
+        57936,
+        39328
       ],
-      "id": "d2807d9f-5e1b-4a4c-93d3-9f6e4a8b7c18",
+      "id": "084b256a-cbd7-41a1-b3ed-3f4553e0cb6d",
       "name": "Pick Code",
       "retryOnFail": true,
       "maxTries": 2,
@@ -1160,10 +1160,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        40032,
-        31360
+        61232,
+        39936
       ],
-      "id": "e3918ea0-6f2c-4b5d-a4e4-0a7f5b9c8d29",
+      "id": "63130187-4cf4-41ea-8388-08346dd34b5f",
       "name": "Note: Code"
     }
   ],
@@ -1171,13 +1171,7 @@
   "connections": {
     "Jira Automation": {
       "main": [
-        [
-          {
-            "node": "Config",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        []
       ]
     },
     "Config": {
@@ -1630,6 +1624,17 @@
           }
         ]
       ]
+    },
+    "Manual Test": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -1637,7 +1642,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "f0d83456-3ad5-46e0-92db-f4f64939d074",
+  "versionId": "f356e689-736f-4105-8b57-7f3d4d6c873d",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3a1af9d9dd7dbde551223375b01a2dddfdad8c97bb70379f044ac1a5423e2cbf"
