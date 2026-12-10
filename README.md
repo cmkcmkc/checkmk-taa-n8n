@@ -38,6 +38,7 @@ same reply rules, topics and `content_hash`:
 | How a request arrives | Stated by **Assemble Skill Context** (*How this request reaches you*): a Jira ticket, attachments as excerpts, `NO_REPLY` | The person chatting: the customer, or an engineer who pastes a ticket |
 | Questions before troubleshooting | None before the reply: the ticket form gives version, edition and platform. The reply asks for the rest it lacks, such as what exactly the customer observes, since when and what changed (reply rule 2) | `INTAKE.md` (chat only): the model asks for the version to the patch level, edition, product, platform, the problem statement and the rest it lacks |
 | Data requested per reply | Every relevant item at once: the customer answers later (reply rule 5; **Assemble Skill Context** says so) | At most two per reply in a live chat; every relevant item at once in a reply to a pasted ticket |
+| No source answers | The model writes no reply but `NO_REPLY` and a note for the agent: each part of the request answered or unknown, the evidence, a draft reply (reply rule 6). The note goes into the internal note; the ticket gets `taa-needs-agent` | The hand-off goes to the engineer; a customer is told plainly what the model cannot answer |
 | Reply language | English, whatever language the customer writes in (the reply rules and **Assemble Skill Context** say so; **Format Reply** does not post a reply in another language) | English, whatever language anyone writes in: replies to the customer, also in a live chat, and answers to the support engineer |
 | Werks | **Find Werks** downloads Checkmk's werk list and finds candidates: from the customer's major version on, for their edition and product, each with the version that brings the fix; **Pick References** keeps those that fit (see *Werks*, *References*) | The model looks them up on werks.checkmk.com with the app's web access, by the same filters; it asks for any it lacks. Without web access it cites none and still troubleshoots; asked whether a fix exists, it gives the person the werks.checkmk.com steps |
 | KB links | **Find KB** reads the live Checkmk Knowledge Base and finds candidate sections, each link checked in the run; **Pick References** keeps those that fit; **Format Reply** refuses a reply with any other KB link (see *KB*) | The model links only a KB page it opened, a section anchor only from that page's table of contents; without web access, no KB link |
@@ -121,7 +122,7 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 |---|---|---|
 | Passes its checks | Public comment; labels `taa-replied-publicly`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |
 | Passes its checks; a dump over `MAX_SDDUMP_MB` was not read | Public comment; labels `taa-replied-publicly`, `taa-needs-agent`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |
-| Model hands off (`NO_REPLY`) or a check fails | No comment; label `taa-needs-agent` | No comment; label `taa-needs-agent` |
+| Model hands off (`NO_REPLY`) or a check fails | No reply; the internal note has the model's hand-off note or the draft reply; label `taa-needs-agent` | No reply; the internal note has the model's hand-off note or the draft reply; label `taa-needs-agent` |
 
 To test, set `REPLY_PUBLICLY = false`: replies arrive as internal comments. Remove the labels from a ticket to run it again.
 
@@ -271,7 +272,7 @@ Find Docs ranks the pages by the keywords the way the docs' own search box does 
 1. The page opens, and its title is the one in the index.
 2. A section anchor is used only if the page's own table of contents ("On this page") links it and the heading carries it, for example `https://docs.checkmk.com/latest/en/agent_linux.html#registration`. Otherwise the link is the page, and the prompt names the section in words.
 
-**Pick References** keeps the candidates that fit the request (see *References*). The model gets those as a `<docs>` list (each up to `MAX_DOCS_CHARS`, with Pick References' reason) and may cite one only if it answers what the customer asks, documents the feature the reply relies on, or gives the steps for data the reply requests. A `master` link documents the version in development, and the reply says so. **Format Reply** refuses a reply with any other docs.checkmk.com link: a version path, another language, a changed or added anchor, or a page not in this run's index. A plain link to a page in this run's index passes, so the support diagnostics guide that the skills write into a dump request is allowed. If the index could not be read, the model gets no `<docs>` list and writes no docs link at all.
+**Pick References** keeps the candidates that fit the request (see *References*). The model gets those as a `<docs>` list (each up to `MAX_DOCS_CHARS`, with Pick References' reason) and may cite one only if it answers what the customer asks, documents the feature the reply relies on, or gives the steps for data the reply requests. A `master` link documents the version in development, and the reply says so. **Format Reply** refuses a reply with any other docs.checkmk.com link: a version path, another language, a changed or added anchor, or a page not in this run's index. A plain link to a page in this run's index passes, so the support diagnostics guide that the skills write into a dump request is allowed. For a Checkmk Cloud customer, whose run reads only the `saas` index, Format Reply first turns a plain `/latest/en/<page>` link into `/saas/en/<page>` when the saas docs have that page. If the index could not be read, the model gets no `<docs>` list and writes no docs link at all.
 
 - The internal note lists under *Docs* only what failed: `DOCS_URL` empty or not the latest English docs, the index not readable, no keywords, pages only in `master` not searched, a page left out (not opening, or another title).
 - Ranking matches words, and the index holds no table text, so a page that answers only in a table may rank lower; Pick References and the model's rule keep an unfitting one out of the reply.
@@ -341,8 +342,9 @@ Code:
 
 ## Internal note
 
-When something in the ticket did not reach the model, or reached it only in part, or when the code search found places for Checkmk support (see *Code*), **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, has up to ten parts, and ends with the skills version after a line `---` (`taa-skills-<hash> (SKILLS_REF = <tag> in Config)`). The parts:
+When something in the ticket did not reach the model, or reached it only in part, when the code search found places for Checkmk support (see *Code*), or when the reply was not posted, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, has up to thirteen parts, and ends with the skills version after a line `---` (`taa-skills-<hash> (SKILLS_REF = <tag> in Config)`). The parts:
 
+- **Hand-off**, first: when the model handed off, its note for the agent who takes over, as the model wrote it (command lines in `{noformat}`): each part of the request answered (with the quoted source and its link) or unknown (what is missing or contradicts it, and what would settle it), the evidence, and a draft reply for the parts it can answer. Below it, any link in the note that was not checked in this run (*Check before you use it*), and a note that is not in English.
 - **Needs Checkmk support**: support diagnostics dumps over `MAX_SDDUMP_MB`, not read; an agent reviews them.
 - **Messages**: comments left out by `MAX_COMMENTS` or because another user wrote them, and a description or comment cut to its first characters.
 - **Attachments**: files not downloaded, not read or not shown, and archives or logs read only in part.
@@ -354,6 +356,7 @@ When something in the ticket did not reach the model, or reached it only in part
 - **References**: Pick References gave no usable answer, so no werk, KB, docs or catalog link was offered; or it saw only the start of a long request.
 - **Code**: for Checkmk support only, never in the reply: up to `MAX_CODE_LINKS` places in Checkmk's source code, each with its link; or why the code was not searched (`CODE_REPO` empty, no version, the version not in active maintenance, GitHub not readable) or why no place was found; and a lifecycle status that could not be read. Nothing when a werk was kept and the status was read. See *Code*.
 - **Reply**: why the reply was not posted (a handoff or a failed check).
+- **Draft reply (not posted)**, last: a reply that failed a check, as the model wrote it, for the agent to correct and send.
 
 Each line names the setting that caused it, as `NAME = value in Config` or `NAME = value in <node>`. Config fields are in the table above; the other limits are constants at the top of the named Code node:
 
@@ -405,7 +408,7 @@ Each line names the setting that caused it, as `NAME = value in Config` or `NAME
 An example:
 
 ```
-[taa-internal-comment] Not everything in this ticket reached the AI reply. Below is note from AI, what it might miss:
+[taa-internal-comment] Internal comment from AI, I hope it is useful:
 
 Needs Checkmk support:
 - sddump_master_site.tar.gz (56.4 MB): support diagnostics dump larger than MAX_SDDUMP_MB = 15 in Config, not downloaded. Please review it; the AI reply was written without it.
@@ -452,7 +455,8 @@ Until then, test with tickets the reporter creates, or attach the files as the r
 - A ticket that already has `PUBLIC_REPLY_LABEL` or `HANDOFF_LABEL` is skipped.
 - A support diagnostics dump over `MAX_SDDUMP_MB` is not read. The reply is still posted, and the ticket gets `HANDOFF_LABEL` as well (see *Support diagnostics dumps*).
 - Before posting, **Format Reply** blocks a reply that is empty, looks like JSON, is not in English (under 15% of its prose words are common English words such as *the*, *and*, *you*; English text has about a third, German or French almost none), mentions another ticket number, refers to other customers or internal notes, links Checkmk's source code (see *Code*), or promises a next step (escalation to the development team, "once we have ..."). Nothing is posted and the ticket gets `HANDOFF_LABEL`.
-- When the model cannot answer correctly without content it cannot see, such as a PDF, it answers `NO_REPLY` (never because of a dump over `MAX_SDDUMP_MB`; see above). Then nothing is posted and the ticket gets `HANDOFF_LABEL`, so an agent picks it up.
+- The model hands off rather than guess (reply rule 6): when no source answers a part of the request (whether something is supported, how it works on the customer's product), when it cannot say what the data it would request will show, or when a correct reply needs content it cannot see, such as a PDF (never because of a dump over `MAX_SDDUMP_MB`; see above). It then writes `NO_REPLY: <why>` and a note for the agent; one part that needs a hand-off hands off the whole request. Nothing is posted, the ticket gets `HANDOFF_LABEL`, so an agent picks it up, and the note goes into the internal note under *Hand-off*.
+- A reply that fails a check is not lost: the internal note gives it under *Draft reply (not posted)*.
 
 ## How skills are loaded
 
