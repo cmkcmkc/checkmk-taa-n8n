@@ -85,7 +85,7 @@ names `checkmk-troubleshoot-auto-assist` and a hash; the same hash as in a ticke
 
 The workflow answers **new tickets only**: one reply per ticket. Later comments from the customer are not answered.
 
-**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → four lookups side by side (Fetch Releases → Fetch Werks → Find Werks; Fetch KB → Find KB; Find Docs; Find Integrations) → Merge References → Build Pick Prompt → Pick References → Find Code → Search Code? → (only when it searches: Pick Code Files → Read Code → Pick Code) → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels.
+**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Route Ticket → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → four lookups side by side (Fetch Releases → Fetch Werks → Find Werks; Fetch KB → Find KB; Find Docs; Find Integrations) → Merge References → Build Pick Prompt → Pick References → Find Code → Search Code? → (only when it searches: Pick Code Files → Read Code → Pick Code) → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels.
 
 **Config node.** Every setting of the workflow is here; a note next to the node lists the same values.
 
@@ -115,6 +115,10 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 | `MAX_SDDUMP_MB` | `0`, `15`, `100`, ... | A support diagnostics dump larger than this (the uploaded file) is not read; a Checkmk support engineer reviews it. See *Support diagnostics dumps*. `0` = no dump is read; `100` (as `MAX_ATTACHMENT_MB`) = every dump is. Default `15` |
 | `MAX_IMAGES` | `0`, `1`, ... | Images shown to the model. `0` = none. Default `8` |
 | `MAX_COMMENTS` | `all` / `0` / `1` / `2` / ... | The reporter's comments the model sees, oldest first. `all` (or empty) = every one; `0` = the description only. Agents' comments are never included. When comments are left out, the model is told how many |
+| `ROUTING_MODE` | `off` / `dry-run` / `on` | Routing by facts the workflow counts, never by the model. `off` (or empty): no routing, the flow as before. `dry-run`: the internal note says how each ticket would be routed; nothing changes. `on`: applied. See *Routing* |
+| `ROUTING_RULES` | JSON list | The rules, checked from top to bottom; the first rule that matches decides; `"off": true` skips one. Default: a description under 200 characters with no attachment and no pasted evidence gets a public data request; everything else takes the current flow. See *Routing* |
+| `PASTED_EVIDENCE_PATTERNS` | JSON list | `{ "name", "pattern" }`: regular expressions for evidence pasted as text, such as log lines, stack traces, JSON or configuration. `"off": true` skips one. See *Routing* |
+| `ROUTE_PUBLIC_INSTRUCTION` | text, or empty | Added to the model's instructions for a ticket routed to a public data request: write a data request, no solution, and no `NO_REPLY`. Empty = nothing added. See *Routing* |
 
 **Reply, note and labels.** **Format Reply** checks the reply, converts it for Jira and outputs `postReply` (post the reply or not), `postNote` (post the internal note or not, see *Internal note*), `labels` (which labels to add) and `problems` (why the reply was not posted). Then **Post Reply?** → **Post Reply** → **Post Note?** → **Post Note** → **Add Labels**; a false branch skips the next node. Add Labels always runs, so every processed ticket gets a label.
 
@@ -123,6 +127,9 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 | Passes its checks | Public comment; labels `taa-replied-publicly`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |
 | Passes its checks; a dump over `MAX_SDDUMP_MB` was not read | Public comment; labels `taa-replied-publicly`, `taa-needs-agent`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |
 | Model hands off (`NO_REPLY`) or a check fails | No reply; the internal note has the model's hand-off note or the draft reply; labels `taa-needs-agent`, `taa-skills-<hash>` | No reply; the internal note has the model's hand-off note or the draft reply; labels `taa-needs-agent`, `taa-skills-<hash>` |
+| Routed to `agent`, or a routing error (`ROUTING_MODE = on`) | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |
+
+With `ROUTING_MODE = on` (see *Routing*), the route `public` adds `ROUTE_PUBLIC_INSTRUCTION` to the model's instructions and is then the rows above; `current` is the rows above.
 
 To test, set `REPLY_PUBLICLY = false`: replies arrive as internal comments. Remove the labels from a ticket to run it again.
 
@@ -153,6 +160,65 @@ The n8n host must be able to reach `api.github.com`, `download.checkmk.com` for 
 3. Activate the workflow in n8n, then enable the rule.
 
 **Manual Test** starts the workflow with the test issue in `issueKey`; connect it to **Config**.
+
+## Routing
+
+**Route Ticket**, right after Should Reply?, decides from facts it counts, never from the model, how the reply goes out. A wrong judgment or a change of model cannot change where a reply goes. The default rules give an unclear ticket (a short description, nothing attached, nothing pasted) a public data request, and leave every other ticket to the current flow, where the skills decide.
+
+**Facts.**
+- `attachments`: the reporter's files on the ticket, also those too large to read. Files of other users do not count.
+- `descriptionChars`: the description's characters without Jira markup (`{code}`, `{noformat}`, `{quote}`, `{panel}`, `{color}` and `{anchor}` tags, embedded images, link targets, heading marks), white space collapsed. Greetings and signatures count; the title does not.
+- `pastedEvidence`: the names of the `PASTED_EVIDENCE_PATTERNS` that match the description or a reporter comment the model reads (`MAX_COMMENTS`).
+
+**Rules** (`ROUTING_RULES`, a JSON list). The default:
+
+```json
+[
+  { "rule": "short, nothing attached or pasted", "attachments": "none", "pastedEvidence": false, "descriptionShorterThan": 200, "route": "public" },
+  { "rule": "everything else", "route": "current" }
+]
+```
+
+- The rules are checked from top to bottom. The first rule whose conditions all hold decides; the rules after it are not checked.
+- `"off": true` skips a rule; its conditions are not checked.
+- A rule without conditions matches every ticket: put it last, as the catch-all. When no rule matches, the ticket takes the current flow.
+
+| Condition | Values | Holds when |
+|---|---|---|
+| `attachments` | `"none"` / `"some"` | the reporter has attached 0 / at least 1 file |
+| `pastedEvidence` | `true` / `false` | a pattern matches / none matches |
+| `descriptionShorterThan` | a number | `descriptionChars` is below it (a description of exactly 200 characters is not below 200) |
+
+| Route | What happens |
+|---|---|
+| `public` | A public data request: the model gets `ROUTE_PUBLIC_INSTRUCTION` after its hand-off rule. The reply is posted publicly when it passes its checks |
+| `current` | The flow as without routing: the skills decide (an answer, a data request or a hand-off) |
+| `agent` | An internal comment and `HANDOFF_LABEL`, as with `REPLY_PUBLICLY = false` |
+
+**`ROUTING_MODE`.** `off` (or empty): the rules are not read; the flow and the internal note are as before. `dry-run`: the rules are checked and the internal note says `Would route: …`, but nothing changes; use it to try new rules on real tickets. `on`: applied.
+
+**Above the rules, always.**
+- A reply that fails a check (an unchecked link, not in English, …) is never posted. The internal note has it as a draft, and the ticket gets `HANDOFF_LABEL`.
+- A hand-off (`NO_REPLY`) posts nothing, also on the route `public`.
+- `REPLY_PUBLICLY = false` keeps every reply internal.
+- A routing error (invalid JSON, an unknown condition, value or route, a pattern that does not compile, an empty list, another `ROUTING_MODE`) sends the ticket to an agent: the reply goes out as an internal comment, and the internal note starts with the error. `ROUTING_MODE = off` ignores the rules, so a broken list can be switched off.
+
+**The internal note** starts with one line on every ticket while `ROUTING_MODE` is `on` or `dry-run`, for example:
+
+    Routed: public data request (rule "short, nothing attached or pasted", rules 7080bb99). Facts: 0 attachments, 46 characters in the description, no pasted evidence.
+
+`rules <fingerprint>` changes when `ROUTING_RULES` or `PASTED_EVIDENCE_PATTERNS` change (not for spacing), so you can tell which rules routed an older ticket. No label records the route.
+
+**To check how a ticket was routed:**
+- The rule: the name in quotes is the `"rule"` of an entry in `ROUTING_RULES` (Config). The facts in the line show why its conditions held.
+- The run: in n8n, open the ticket's execution (Executions) and click **Route Ticket**. Its output has `routing` with `mode`, `applied`, `route`, `rule`, `facts`, `rulesHash` and `error`.
+- The rules: `rulesHash` is the fingerprint in the line. When a ticket routed now shows the same `rulesHash`, the Config you see today routed the older ticket. When it differs, the rules or patterns have changed since; the fingerprint does not say what they were, so the older rules are in n8n's workflow history or in the git history of the workflow file.
+
+**`PASTED_EVIDENCE_PATTERNS`** (`{ "name", "pattern" }`; `"off": true` skips one) are JavaScript regular expressions, case-sensitive, matched line by line (`^` is the start of a line). In the JSON, `\\` stands for one backslash. The default list catches code blocks, Checkmk log lines (`2026-12-09 04:58:08,123 [20] …`), other timestamped log lines, syslog lines, agent output (`<<<…>>>`), Python stack traces and exceptions, JSON, XML, Apache configuration, key-value configuration (an INI section, or three `key = value` lines) and YAML. Plain prose, times in prose, "Error: …" and signature lines such as `Phone: …` do not match. A pattern that matches too much sends a short ticket to the current flow; one that misses sends it to a public data request.
+
+**`ROUTE_PUBLIC_INSTRUCTION`** names reply rule 5, cmk-data-gathering and `NO_REPLY` from the skills: change it if the skills rename them. Empty: nothing is added, and the route `public` changes nothing but the note.
+
+**A new condition**, for example on the platform or the priority: compute its fact in `facts` and add one line to `CONDITIONS` at the top of Route Ticket. Only facts the workflow counts belong there, never a judgment of the model.
 
 ## What the model sees
 
@@ -342,9 +408,10 @@ Code:
 
 ## Internal note
 
-When something in the ticket did not reach the model, or reached it only in part, when the code search found places for Checkmk support (see *Code*), or when the reply was not posted, **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, has up to thirteen parts, and ends with the skills version after a line `---` (`taa-skills-<hash> (SKILLS_REF = <tag> in Config)`). The parts:
+When something in the ticket did not reach the model, or reached it only in part, when the code search found places for Checkmk support (see *Code*), when the reply was not posted, or on every ticket while `ROUTING_MODE` is `on` or `dry-run` (see *Routing*), **Post Note** adds an internal comment for the agents. It starts with `[taa-internal-comment]`, has up to fourteen parts, and ends with the skills version after a line `---` (`taa-skills-<hash> (SKILLS_REF = <tag> in Config)`). The parts:
 
-- **Hand-off**, first: when the model handed off, its note for the agent who takes over, as the model wrote it (command lines in `{noformat}`): each part of the request answered (with the quoted source and its link) or unknown (what is missing or contradicts it, and what would settle it), the evidence, and a draft reply for the parts it can answer. Below it, any link in the note that was not checked in this run (*Check before you use it*), and a note that is not in English.
+- **Routing**, first: while `ROUTING_MODE` is `on` or `dry-run`, one line with the route, the rule that decided, the fingerprint of the rules and the facts; or the routing error (see *Routing*).
+- **Hand-off**: when the model handed off, its note for the agent who takes over, as the model wrote it (command lines in `{noformat}`): each part of the request answered (with the quoted source and its link) or unknown (what is missing or contradicts it, and what would settle it), the evidence, and a draft reply for the parts it can answer. Below it, any link in the note that was not checked in this run (*Check before you use it*), and a note that is not in English.
 - **Needs Checkmk support**: support diagnostics dumps over `MAX_SDDUMP_MB`, not read; an agent reviews them.
 - **Messages**: comments left out by `MAX_COMMENTS` or because another user wrote them, and a description or comment cut to its first characters.
 - **Attachments**: files not downloaded, not read or not shown, and archives or logs read only in part.
@@ -456,6 +523,7 @@ Until then, test with tickets the reporter creates, or attach the files as the r
 - A support diagnostics dump over `MAX_SDDUMP_MB` is not read. The reply is still posted, and the ticket gets `HANDOFF_LABEL` as well (see *Support diagnostics dumps*).
 - Before posting, **Format Reply** blocks a reply that is empty, looks like JSON, is not in English (under 15% of its prose words are common English words such as *the*, *and*, *you*; English text has about a third, German or French almost none), mentions another ticket number, refers to other customers or internal notes, links Checkmk's source code (see *Code*), or promises a next step (escalation to the development team, "once we have ..."). Nothing is posted and the ticket gets `HANDOFF_LABEL`.
 - The model hands off rather than guess (reply rule 6): when no source answers a part of the request (whether something is supported, how it works on the customer's product), when it cannot say what the data it would request will show, or when a correct reply needs content it cannot see, such as a PDF (never because of a dump over `MAX_SDDUMP_MB`; see above). It then writes `NO_REPLY: <why>` and a note for the agent; one part that needs a hand-off hands off the whole request. Nothing is posted, the ticket gets `HANDOFF_LABEL`, so an agent picks it up, and the note goes into the internal note under *Hand-off*.
+- A ticket routed to a public data request (see *Routing*) is told to write one and not to hand off. If the model hands off anyway, or the reply fails a check, nothing is posted, as above.
 - A reply that fails a check is not lost: the internal note gives it under *Draft reply (not posted)*.
 
 ## How skills are loaded
