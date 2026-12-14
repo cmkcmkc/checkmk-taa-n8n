@@ -6,10 +6,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        52784,
-        39408
+        59344,
+        43904
       ],
-      "id": "76a5e036-1d8b-4d6a-847c-fb4b49419bc2",
+      "id": "685eca7a-de81-4dab-92af-78c13273a4a9",
       "name": "Manual Test"
     },
     {
@@ -41,10 +41,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        58832,
-        39504
+        65392,
+        44000
       ],
-      "id": "50a3fcd9-3d7e-48fe-b1d0-a2c50a85850e",
+      "id": "f1cd5ed7-4098-47f1-9b6d-3beaee1290f8",
       "name": "Post Reply?"
     },
     {
@@ -54,7 +54,7 @@
             {
               "id": "e1bb7d73-3e77-4f27-a4f7-8fc0bfb24845",
               "name": "issueKey",
-              "value": "={{ $json.body?.key || ($json.body ? '' : 'SUP-30948') }}",
+              "value": "={{ $json.body?.key || ($json.body ? '' : 'SUP-30960') }}",
               "type": "string"
             },
             {
@@ -210,7 +210,7 @@
             {
               "id": "935c45da-eb90-4a4a-b393-21eadd79bb2f",
               "name": "ROUTING_RULES",
-              "value": "[\n  { \"rule\": \"short, nothing attached or pasted\", \"attachments\": \"none\", \"pastedEvidence\": false, \"descriptionShorterThan\": 200, \"route\": \"public\" },\n  { \"rule\": \"everything else, internal for now\", \"route\": \"agent\" }\n]",
+              "value": "[\n  { \"rule\": \"short, nothing attached or pasted S.N.A.P\", \"attachments\": \"none\", \"pastedEvidence\": false, \"descriptionShorterThan\": 200, \"route\": \"public\" },\n  { \"rule\": \"everything else, internal for now\", \"route\": \"agent\" }\n]",
               "type": "string"
             },
             {
@@ -224,6 +224,12 @@
               "name": "ROUTE_PUBLIC_INSTRUCTION",
               "value": "Routing: this request gets a public data request. Write a data request (reply rule 5, with cmk-data-gathering) for what is needed to understand and solve it; no solution, and do not answer NO_REPLY.",
               "type": "string"
+            },
+            {
+              "id": "eb18dfcb-ee37-4993-805e-125b6aa2ac65",
+              "name": "ROUTE_PUBLIC_STATUS",
+              "value": "Waiting for customer",
+              "type": "string"
             }
           ]
         },
@@ -232,10 +238,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        53008,
-        39504
+        59568,
+        44000
       ],
-      "id": "07a07792-79fc-4957-a5c2-c2ed73e48bc0",
+      "id": "7679bffc-5730-4731-b1a6-b41895183147",
       "name": "Config"
     },
     {
@@ -248,15 +254,15 @@
       "type": "n8n-nodes-base.jira",
       "typeVersion": 1,
       "position": [
-        53456,
-        39504
+        60016,
+        44000
       ],
-      "id": "47412cf6-f31d-4f88-b25a-48124fd99ae8",
+      "id": "67961d46-6318-463b-8eda-01cf3bbcee7d",
       "name": "Get Issue",
       "credentials": {
         "jiraSoftwareServerPatApi": {
           "id": "tu8ry1Y5HM8PQjBV",
-          "name": "TestJira SW Server (PAT) account"
+          "name": "TestJira SW Server (PAT) account - chris"
         }
       }
     },
@@ -267,10 +273,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        53680,
-        39504
+        60240,
+        44000
       ],
-      "id": "91c93d97-a00a-4a61-9e42-5d3cb1c81cf6",
+      "id": "2ae80b22-ed27-42ba-a304-998713ffce86",
       "name": "Normalize Ticket"
     },
     {
@@ -280,10 +286,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        54016,
-        39360
+        60576,
+        43856
       ],
-      "id": "928a0dcb-f05e-4816-89c4-459cce74a3a1",
+      "id": "86c54dd9-945c-4df6-9092-26eb1cc631ac",
       "name": "Route Ticket"
     },
     {
@@ -324,10 +330,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        55024,
-        39504
+        61584,
+        44000
       ],
-      "id": "3cd12061-b2e1-40b9-84e7-f97fa6ffc5cb",
+      "id": "72819ade-062e-4318-af91-c2749aa0c8ea",
       "name": "Fetch Skills Bundle",
       "retryOnFail": true,
       "maxTries": 3,
@@ -345,10 +351,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        55248,
-        39504
+        61808,
+        44000
       ],
-      "id": "df8ca0e9-4b36-4603-96b6-755f8dcbeedc",
+      "id": "d8d366e3-08f6-4036-8a53-67df7c276568",
       "name": "Build Router Prompt"
     },
     {
@@ -360,10 +366,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        55472,
-        39504
+        62032,
+        44000
       ],
-      "id": "153ee0cd-93f3-450f-a7f6-8a3e58e0ba21",
+      "id": "b249875a-ea3a-414b-b107-1347a9ac0b76",
       "name": "Skill Router",
       "retryOnFail": true,
       "maxTries": 3
@@ -382,10 +388,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
       "typeVersion": 1,
       "position": [
-        55472,
-        39728
+        62032,
+        44224
       ],
-      "id": "6ea41468-eff5-4958-b7c7-41ba554d7497",
+      "id": "8f903208-4ced-41c0-b706-a7e7b7ff2a73",
       "name": "Vertex Router Model",
       "credentials": {
         "googleApi": {
@@ -401,10 +407,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        58224,
-        39504
+        64784,
+        44000
       ],
-      "id": "bbd53f5a-d39f-4c19-be3c-32b93a8d4c8e",
+      "id": "064eb80c-1cba-4e2a-82e5-1ef4ee534822",
       "name": "Assemble Skill Context"
     },
     {
@@ -422,10 +428,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
       "typeVersion": 1,
       "position": [
-        58384,
-        39728
+        64944,
+        44224
       ],
-      "id": "e75d2047-2189-44e6-9efa-6f5d2f62ef14",
+      "id": "933214ac-7455-4fd3-80ce-62aa4f395de8",
       "name": "Vertex Answer Model",
       "credentials": {
         "googleApi": {
@@ -443,10 +449,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        52784,
-        39600
+        59344,
+        44096
       ],
-      "id": "223fde5e-e621-4a7a-a92d-779639ac663b",
+      "id": "ff03d3c4-4e9e-4a87-971f-66a0bde6dc6b",
       "name": "Jira Automation",
       "webhookId": "a44b8ff6-808f-482e-a279-28be3aa789d4"
     },
@@ -458,10 +464,10 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        53232,
-        39504
+        59792,
+        44000
       ],
-      "id": "0239ff82-e5a7-4215-8aeb-9cc278f15ce3",
+      "id": "c9ee1558-3a2b-42c7-a0ff-0108eb5351d4",
       "name": "Wait for Attachments",
       "webhookId": "5c1f6a2e-3b7d-4e9a-8f10-2a3b4c5d6e7f"
     },
@@ -493,10 +499,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        53904,
-        39504
+        60464,
+        44000
       ],
-      "id": "69bae84e-f17c-47b2-b624-0e440fddd2f3",
+      "id": "b1da8bb4-927c-47b1-807b-7590ec5eccfa",
       "name": "Should Reply?"
     },
     {
@@ -504,10 +510,10 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        54128,
-        39728
+        60688,
+        44224
       ],
-      "id": "a2420559-b94f-4b19-b9d5-1f79f9a1b024",
+      "id": "84679f7e-da8f-4c25-8f66-edb564aac652",
       "name": "Skip"
     },
     {
@@ -537,10 +543,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        54128,
-        39504
+        60688,
+        44000
       ],
-      "id": "8cf9ee02-dd56-4df9-b1f4-b1564d24f436",
+      "id": "7a4326dc-d9a9-48c3-af28-c4e2a8d19719",
       "name": "Has Attachments?"
     },
     {
@@ -551,10 +557,10 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        54352,
-        39408
+        60912,
+        43904
       ],
-      "id": "2b0fb20a-c44f-4f06-aeee-2c3558f7d376",
+      "id": "19400cb5-cba8-4b92-b7f2-5ddd1ad6c38e",
       "name": "Split Attachments"
     },
     {
@@ -573,10 +579,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        54576,
-        39408
+        61136,
+        43904
       ],
-      "id": "774a83ce-9c5f-417f-9f7d-9488a243abab",
+      "id": "5c092b5f-bbb9-4a34-9dbf-b39d594f32fc",
       "name": "Download Attachment",
       "retryOnFail": true,
       "maxTries": 2,
@@ -595,10 +601,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        54800,
-        39504
+        61360,
+        44000
       ],
-      "id": "8152bcc0-08a8-43f8-af50-6f3c4ffb5d22",
+      "id": "9029a6af-bce0-4c78-b19e-2de32b162d32",
       "name": "Read Attachments"
     },
     {
@@ -613,25 +619,25 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        58384,
-        39504
+        64944,
+        44000
       ],
-      "id": "cac6669f-f331-4a75-afce-a1c4a26e3d45",
+      "id": "c22fe867-b1e2-469f-a0a7-bba6cd71477a",
       "name": "Write Reply",
       "retryOnFail": true,
       "maxTries": 3
     },
     {
       "parameters": {
-        "jsCode": "// ─── Check the reply, convert it for Jira, decide what is posted, and build the internal note ───\nconst cfg    = $('Config').first().json;\nconst t      = $('Normalize Ticket').first().json;\nconst files  = $('Read Attachments').first().json;\nconst router = $('Build Router Prompt').first().json;\nconst ctx    = $('Assemble Skill Context').first().json;\nconst werks  = $('Find Werks').first().json;\nconst kb     = $('Find KB').first().json;\nconst docs   = $('Find Docs').first().json;\nconst integ  = $('Find Integrations').first().json;\nconst code   = $('Find Code').first().json;   // places in Checkmk's source code are for Checkmk support (see the note Code)\nconst routing = $('Route Ticket').first().json.routing || {};   // how the reply goes out (see the note Routing)\n\nconst NOTE_PREFIX = '[taa-internal-comment]';\n\nconst out = $input.first().json;\nlet reply = String(out.output ?? out.text ?? '').trim();  // AI Agent returns output\n\n// Markdown the model may add despite the rules: fences become indented command lines\nreply = reply\n  .replace(/```[^\\n]*\\n([\\s\\S]*?)```/g, (_, code) => code.replace(/\\n$/, '').split('\\n').map(l => '  ' + l).join('\\n'))\n  .replace(/\\*\\*([^*\\n]+)\\*\\*/g, '$1')\n  .replace(/`([^`\\n]+)`/g, '$1')\n  .replace(/^#{1,6}\\s+/gm, '');\n\n// Checkmk Cloud: Find Docs read only the saas docs. A plain link to a page of the latest docs (the skills write the\n// support diagnostics guide that way) becomes the same page of the saas docs, when the saas docs have it\nconst saasPages = docs.pages?.saas && !docs.pages.latest ? docs.pages.saas : null;\nconst toSaas = (text) => !saasPages ? text : text.replace(/((?:https?:\\/\\/)?docs\\.checkmk\\.com\\/)latest(\\/en\\/([\\w.-]+\\.html))(?![\\w#\\/-])/g,\n  (m, site, path, page) => saasPages.includes(page) ? `${site}saas${path}` : m);\nreply = toSaas(reply);\n\n// English only, whatever language the customer writes in. In English prose (URLs and indented command lines left\n// out) about a third of the words are among these common ones, also with a quoted foreign error message; in German\n// or French prose almost none are\nconst COMMON_ENGLISH = new Set('the a an and or of to in on for with is are be this that it your you we our please can not from as by at if which what when'.split(' '));\nconst MIN_ENGLISH_SHARE = 0.15;\nconst notEnglish = (text) => {\n  const proseWords = text.split('\\n').filter(l => !/^\\s/.test(l)).join(' ').replace(/https?:\\/\\/\\S+/g, ' ').toLowerCase().match(/\\p{L}+/gu) || [];\n  const englishShare = proseWords.filter(w => COMMON_ENGLISH.has(w)).length / (proseWords.length || 1);\n  return proseWords.length >= 30 && englishShare < MIN_ENGLISH_SHARE\n    ? `not in English (${Math.round(englishShare * 100)}% of its words are common English words; English text has about a third)` : '';\n};\n\n// Links: only those checked in this run. Returns what is wrong, as \"a docs link that was not checked in this run: <url>\"\nconst linkProblems = (text) => {\n  const found = [];\n  // KB links: only the URLs Find KB checked and Pick References picked in this run, exactly as given. Each such URL is\n  // taken out of the text where it stands whole (not followed by more URL characters); any checkmk.atlassian.net link\n  // left was not picked.\n  let rest = text;\n  for (const u of [...new Set(ctx.kbUrls || [])].sort((a, b) => b.length - a.length)) {\n    rest = rest.replace(new RegExp(u.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '(?![\\\\w#/?%&=+~-]|\\\\.\\\\w)', 'g'), ' ');\n  }\n  const unchecked = [...new Set(rest.match(/(?:https?:\\/\\/)?checkmk\\.atlassian\\.net\\/\\S*/gi) || [])];\n  if (unchecked.length) found.push('a KB link that was not checked in this run: ' + unchecked.join(', '));\n  // Docs links: a picked URL exactly as given, or a plain link to a page in this run's docs index (such as the support\n  // diagnostics guide the skills name). Only English, and only latest, master or saas: never a version number.\n  const pickedDocs = new Set((ctx.docsUrls || []).map(u => u.replace(/^https?:\\/\\/[^/]+\\//, '')));\n  const badDocs = [...new Set((text.match(/(?:https?:\\/\\/)?docs\\.checkmk\\.com\\/[^\\s<>\"'()\\[\\]{}]*/gi) || []).map(u => u.replace(/[.,;:!?]+$/, '')))].filter(u => {\n    const m = u.match(/^(?:https?:\\/\\/)?docs\\.checkmk\\.com\\/((latest|master|saas)\\/en\\/([\\w.-]+\\.html))(#[\\w.-]+)?$/);\n    return !m || !(pickedDocs.has(m[1] + (m[4] || '')) || (!m[4] && (docs.pages?.[m[2]] || []).includes(m[3])));\n  });\n  if (badDocs.length) found.push('a docs link that was not checked in this run: ' + badDocs.join(', '));\n  // Catalog links: only the pages of the catalog of check plug-ins that Find Integrations checked and Pick References\n  // picked in this run, exactly as given (with or without www. or a trailing slash)\n  const bare = (u) => u.replace(/^https?:\\/\\//i, '').replace(/^www\\./i, '').replace(/\\/+$/, '').toLowerCase();\n  const pickedCatalog = new Set((ctx.catalogUrls || []).map(bare));\n  const badCatalog = [...new Set((text.match(/(?:https?:\\/\\/)?(?:www\\.)?checkmk\\.com\\/integrations(?![\\w-])[^\\s<>\"'()\\[\\]{}]*/gi) || []).map(u => u.replace(/[.,;:!?]+$/, '')))]\n    .filter(u => !pickedCatalog.has(bare(u)));\n  if (badCatalog.length) found.push('a catalog link that was not checked in this run: ' + badCatalog.join(', '));\n  // Werk links: only the werks Pick References picked in this run\n  const werkIds = new Set((ctx.werkIds || []).map(String));\n  const badWerks = [...new Set([...text.matchAll(/(?:https?:\\/\\/)?(?:www\\.)?checkmk\\.com\\/werk\\/(\\d+)/gi)].map(m => m[1]))].filter(id => !werkIds.has(id));\n  if (badWerks.length) found.push('a werk link that was not picked in this run: ' + badWerks.map(id => `https://checkmk.com/werk/${id}`).join(', '));\n  return found;\n};\n\n// Checks before anything reaches the customer\nconst problems = [];\n// A hand-off (reply rule 6): the first line \"NO_REPLY: <why>\", then the model's note for the Checkmk support engineer\n// who takes over (each part of the request answered or unknown, the evidence, a draft reply). Nothing of it reaches\n// the customer: the note goes into the internal note under Hand-off, with any link in it that was not checked\nconst handoff = reply.match(/^NO_REPLY\\b:?[ \\t]*(.*)/);\nlet handoffNote = '';\nconst handoffChecks = [];\nif (handoff) {\n  problems.push('the model handed off: ' + (handoff[1].trim().replace(/\\.+$/, '') || 'no reason given'));\n  handoffNote = reply.slice(handoff[0].length).trim();\n  for (const p of linkProblems(handoffNote)) handoffChecks.push(`Check before you use it: the note has ${p}.`);\n  const lang = notEnglish(handoffNote);\n  if (lang) handoffChecks.push(`The note is ${lang}.`);\n} else {\n  if (reply.length < 80) problems.push('the reply is empty or too short');\n  if (/^[\\[{]/.test(reply) || /\"(customer_reply|internal_summary|confidence)\"\\s*:/.test(reply)) {\n    problems.push('the reply looks like JSON, not a message');\n  }\n  const lang = notEnglish(reply);\n  if (lang) problems.push(`the reply is ${lang}`);\n  const prefix = t.ticketKey.split('-')[0];\n  const others = [...new Set(reply.match(new RegExp(`\\\\b${prefix}-\\\\d+\\\\b`, 'g')) || [])].filter(k => k !== t.ticketKey);\n  if (others.length) problems.push('the reply mentions other tickets: ' + others.join(', '));\n  const banned = reply.match(/other customers|we have seen this before|internal note|\\b(our|the) develop(ment|ers?) team\\b|\\bescalate (this|the issue|it|your)\\b|\\bonce we (have|receive|get)\\b/i);\n  if (banned) problems.push(`the reply contains \"${banned[0]}\"`);\n  for (const p of linkProblems(reply)) problems.push(`the reply has ${p}`);\n  // Source code: only for Checkmk support, in the internal note; never in the reply\n  const badCode = [...new Set(reply.match(/(?:https?:\\/\\/)?(?:www\\.)?(?:github\\.com|raw\\.githubusercontent\\.com)\\/checkmk\\/checkmk(?![\\w-])[^\\s<>\"'()\\[\\]{}]*/gi) || [])];\n  if (badCode.length) problems.push('the reply links Checkmk\\'s source code, which goes only into the internal note: ' + badCode.join(', '));\n}\n// A reply that failed a check goes into the internal note as a draft, for the engineer to correct and send\nconst draft = !handoff && problems.length && reply.trim() ? reply : '';\n\n// Plain text (the skills' format) -> Jira wiki markup:\n// command lines (indented 2+ spaces) go into {noformat} so \"--\", \"*\", \"~\" and \"{\" stay as typed;\n// in prose, the same characters are escaped; URLs stay clickable.\nconst isUrl = (l) => /^\\s*https?:\\/\\/\\S+\\s*$/.test(l);\nconst isListItem = (l) => /^([-*•]|\\d+[.)])\\s/.test(l.trim());\nconst isSentence = (l) => l.trim().split(/\\s+/).length >= 8 && /[.?!:]$/.test(l.trim());\nconst isCommand = (l) => /^ {2,}\\S/.test(l) && !isUrl(l) && !isListItem(l) && !isSentence(l);\nconst escapeProse = (l) => l.replace(/(https?:\\/\\/\\S+)|--|[{[*~^]/g, (m, url) => (url ? url : m === '--' ? '\\\\-\\\\-' : '\\\\' + m));\nconst toJiraWiki = (text) => {\n  const lines = [];\n  let block = [];\n  const flush = () => { if (block.length) { lines.push('{noformat}', ...block, '{noformat}'); block = []; } };\n  for (const line of text.split('\\n')) {\n    if (isCommand(line)) { block.push(line.replace(/^ {2}/, '')); continue; }\n    flush();\n    lines.push(escapeProse(line.trim() === '' ? '' : /^\\s/.test(line) ? line.trim() : line));\n  }\n  flush();\n  return lines.join('\\n');\n};\nconst body = toJiraWiki(reply);\n\n// REPLY_PUBLICLY in Config: true = the customer sees the reply; false = internal comment, an agent replies.\n// Route Ticket: the route agent, or a routing error, keeps the reply internal as well.\nconst configPublic  = cfg.REPLY_PUBLICLY === true || cfg.REPLY_PUBLICLY === 'true';\nconst routedToAgent = routing.applied === true && routing.route === 'agent';\nconst replyPublicly = configPublic && !routedToAgent;\nconst base = String(cfg.JIRA_BASE_URL).replace(/\\/+$/, '');\n\n// COMMENT_MODE: 'servicedesk' (Jira Service Management, such as SUP) can post public or internal comments.\n// Any other value posts through the plain Jira API, which has no internal comments: there, only public replies\n// are posted, and no internal note.\nconst serviceDesk = cfg.COMMENT_MODE === 'servicedesk';\nconst commentUrl = serviceDesk\n  ? `${base}/rest/servicedeskapi/request/${t.ticketKey}/comment`\n  : `${base}/rest/api/2/issue/${t.ticketKey}/comment`;\n\n// Post only a reply that passed every check; never a visible comment when REPLY_PUBLICLY is false\nconst postReply = problems.length === 0 && (serviceDesk || replyPublicly);\nconst replyComment = serviceDesk ? { body, public: replyPublicly } : { body };\n\n// ── Code: places in Checkmk's source code for Checkmk support (Find Code, Read Code, Pick Code); never in the reply ──\n// Only a line from Read Code's outline is linked, at the tag Find Code read: the newest patch release of the customer's\n// major version\nconst read = $('Read Code').isExecuted ? $('Read Code').first().json : null;\nconst codeNotes = [...(code.error ? [`Find Code failed (${String(code.error.message || code.error).slice(0, 150)}); the code was not searched, and the reply got no lifecycle status.`] : []), ...(code.notProcessed || [])];\nconst codeLinks = [];\nif (read?.error) codeNotes.push(`Read Code failed (${String(read.error.message || read.error).slice(0, 150)}); no code link.`);\nif (read && !read.error) {\n  codeNotes.push(...(read.notProcessed || []));\n  if (Object.keys(read.entries || {}).length) {\n    try {\n      const a = $('Pick Code').isExecuted ? $('Pick Code').first().json : { error: 'it did not run' };\n      if (a.error) throw new Error(String(a.error.message || a.error));\n      const s = String(a.text || '').replace(/```(?:json)?/gi, '');\n      if (s.indexOf('{') < 0) throw new Error('no JSON object in its answer');\n      const r = JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1));\n      for (const p of Array.isArray(r.picked) ? r.picked : []) {\n        const path = String(p?.path || '').trim().replace(/^\\.?\\/+/, '');\n        const line = Number(String(p?.line ?? '').replace(/^L/i, ''));\n        const at = (read.entries[path] || []).find(([n]) => n === line);\n        if (!at || codeLinks.some(x => x.path === path && x.line === line) || codeLinks.length >= read.maxLinks) continue;\n        codeLinks.push({ path, line, what: at[1], why: String(p.why || '').trim(), url: `${read.repoUrl}/blob/${read.tag}/${path}#L${line}` });\n      }\n      if (!codeLinks.length) codeNotes.push(`Code searched at ${read.versionNote}: no place in ${Object.keys(read.entries).join(', ')} fits this request.`);\n    } catch (e) {\n      codeNotes.push(`Pick Code gave no usable answer (${String(e.message).slice(0, 150)}); no code link.`);\n    }\n  }\n}\nconst codeItems = codeLinks.length ? [\n  `For Checkmk support, not in the reply: Checkmk's source code at ${read.versionNote}.`,\n  ...codeLinks.map(x => `${x.path}, line ${x.line} (${x.what}): ${x.why} ${x.url}`),\n  ...codeNotes,\n] : codeNotes;\n\n// ── The internal note: what did not reach the model, or was cut, and why ──\n// Each node lists this in its notProcessed output. Setting names in CAPITALS are Config fields\n// or constants at the top of the node named next to them.\n// Support diagnostics dumps over MAX_SDDUMP_MB were not read: listed first, for Checkmk support to review.\n// The routing line comes first, then the model's hand-off note; a reply that failed a check last: both as the model\n// wrote them.\nconst forSupport = files.forSupport || [];\n\n// Routing (Route Ticket, see the note Routing): with ROUTING_MODE on or dry-run, one line on every ticket\nconst plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;\nconst routingItems = [];\nif (routing.mode && routing.mode !== 'off') {\n  const f = routing.facts;\n  const facts = f ? ` Facts: ${plural(f.attachments, 'attachment')}, ${plural(f.descriptionChars, 'character')} in the description, ${f.pastedEvidence.length ? 'pasted evidence: ' + f.pastedEvidence.join(', ') : 'no pasted evidence'}.` : '';\n  const where = { public: 'public data request', current: 'current flow', agent: 'agent' }[routing.route] || routing.route;\n  const which = `${routing.rule ? `rule \"${routing.rule}\"` : 'no rule matched'}, rules ${routing.rulesHash}`;\n  if (routing.error) {\n    routingItems.push(`Routing error: ${routing.error}.${facts} ${routing.applied ? 'Sent to an agent.' : 'Not applied: ROUTING_MODE = dry-run.'}`);\n  } else if (!routing.applied) {\n    routingItems.push(`Would route: ${where} (${which}).${facts} Not applied: ROUTING_MODE = dry-run.`);\n  } else {\n    const but = routing.route !== 'public' ? ''\n      : handoff ? ' But the model handed off (NO_REPLY): nothing was posted for the customer.'\n      : problems.length ? ' But a check failed: the reply was not posted (see Reply).'\n      : !configPublic ? ' But REPLY_PUBLICLY = false: the reply was posted as an internal comment.'\n      : '';\n    routingItems.push(`Routed: ${where} (${which}).${facts}${but}`);\n  }\n}\nconst sections = [\n  ['Routing',     routingItems],\n  ['Hand-off',    handoffChecks, handoffNote],\n  ['Needs Checkmk support', forSupport],\n  ['Messages',    t.notProcessed || []],\n  ['Attachments', files.notProcessed || []],\n  ['Skills',      [...(router.notProcessed || []), ...(ctx.notProcessed || [])]],\n  ['Werks',       werks.notProcessed || []],\n  ['KB',          kb.notProcessed || []],\n  ['Docs',        docs.notProcessed || []],\n  ['Catalog',     integ.notProcessed || []],\n  ['References',  ctx.referenceNotes || []],\n  ['Code',        codeItems],\n  ['Reply',       problems.map(p => `Not posted: ${p}.`)],\n  ['Draft reply (not posted)', [], draft],\n].filter(([, items, text]) => items.length || text);\nconst skillsLabel = `taa-skills-${router.bundleHash}`;\n// Jira wiki: escape markup characters, show setting names as {{monospace}}; no bold\n// \"---\" is escaped dash by dash: unescaped, Jira shows an em dash\n// The model's text is converted as a reply is: its command lines go into {noformat}\nconst wikiLine = (line) => line === '---' ? '\\\\-\\\\-\\\\-' : escapeProse(line).replace(/\\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\\b/g, '{{$&}}');\nconst noteHead = [`${NOTE_PREFIX} Internal comment from AI, I hope it is useful:`];\nconst noteTail = ['', '---', `${skillsLabel} (SKILLS_REF = ${cfg.SKILLS_REF} in Config)`];   // the skills version, last\nconst noteParts = sections.map(([title, items, text]) => ({\n  text: ['', `${title}:`, ...(text ? [text] : []), ...items.map(i => `- ${i}`)].join('\\n'),\n  wiki: ['', wikiLine(`${title}:`), ...(text ? [toJiraWiki(text)] : []), ...items.map(i => wikiLine(`- ${i}`))].join('\\n'),\n}));\nconst noteText = sections.length ? [...noteHead, ...noteParts.map(p => p.text), ...noteTail].join('\\n') : '';\nconst noteBody = sections.length ? [...noteHead.map(wikiLine), ...noteParts.map(p => p.wiki), ...noteTail.map(wikiLine)].join('\\n') : '';\nconst postNote = serviceDesk && sections.length > 0;\nconst noteComment = { body: noteBody, public: false };\n\nconst labels = !postReply ? [cfg.HANDOFF_LABEL, skillsLabel]           // nothing posted: an agent takes over\n  : !replyPublicly ? [cfg.HANDOFF_LABEL, skillsLabel]                  // internal reply: an agent replies\n  : forSupport.length ? [cfg.PUBLIC_REPLY_LABEL, cfg.HANDOFF_LABEL, skillsLabel]   // the customer has our reply; an agent reviews the dump\n  : [cfg.PUBLIC_REPLY_LABEL, skillsLabel];                             // the customer has our reply\n\nreturn [{\n  json: {\n    ticketKey: t.ticketKey,\n    postReply,\n    replyPublicly,\n    problems,\n    handedOff: Boolean(handoff),\n    routing,\n    forSupport,\n    reply: body,\n    postNote,\n    noteText,\n    commentUrl,\n    replyComment,\n    noteComment,\n    labels,\n    skillsRef: cfg.SKILLS_REF,\n    bundleHash: router.bundleHash,\n    pickedSkills: ctx.pickedSkills,\n    werkIds: ctx.werkIds,\n    kbUrls: ctx.kbUrls,\n    docsUrls: ctx.docsUrls,\n    catalogUrls: ctx.catalogUrls,\n    codeLinks: codeLinks.map(x => x.url),\n    lifecycle: ctx.lifecycle,\n    routerReason: ctx.routerReason,\n  }\n}];\n"
+        "jsCode": "// ─── Check the reply, convert it for Jira, decide what is posted, and build the internal note ───\nconst cfg    = $('Config').first().json;\nconst t      = $('Normalize Ticket').first().json;\nconst files  = $('Read Attachments').first().json;\nconst router = $('Build Router Prompt').first().json;\nconst ctx    = $('Assemble Skill Context').first().json;\nconst werks  = $('Find Werks').first().json;\nconst kb     = $('Find KB').first().json;\nconst docs   = $('Find Docs').first().json;\nconst integ  = $('Find Integrations').first().json;\nconst code   = $('Find Code').first().json;   // places in Checkmk's source code are for Checkmk support (see the note Code)\nconst routing = $('Route Ticket').first().json.routing || {};   // how the reply goes out (see the note Routing)\n\nconst NOTE_PREFIX = '[taa-internal-comment]';\n\nconst out = $input.first().json;\nlet reply = String(out.output ?? out.text ?? '').trim();  // AI Agent returns output\n\n// Markdown the model may add despite the rules: fences become indented command lines\nreply = reply\n  .replace(/```[^\\n]*\\n([\\s\\S]*?)```/g, (_, code) => code.replace(/\\n$/, '').split('\\n').map(l => '  ' + l).join('\\n'))\n  .replace(/\\*\\*([^*\\n]+)\\*\\*/g, '$1')\n  .replace(/`([^`\\n]+)`/g, '$1')\n  .replace(/^#{1,6}\\s+/gm, '');\n\n// Checkmk Cloud: Find Docs read only the saas docs. A plain link to a page of the latest docs (the skills write the\n// support diagnostics guide that way) becomes the same page of the saas docs, when the saas docs have it\nconst saasPages = docs.pages?.saas && !docs.pages.latest ? docs.pages.saas : null;\nconst toSaas = (text) => !saasPages ? text : text.replace(/((?:https?:\\/\\/)?docs\\.checkmk\\.com\\/)latest(\\/en\\/([\\w.-]+\\.html))(?![\\w#\\/-])/g,\n  (m, site, path, page) => saasPages.includes(page) ? `${site}saas${path}` : m);\nreply = toSaas(reply);\n\n// English only, whatever language the customer writes in. In English prose (URLs and indented command lines left\n// out) about a third of the words are among these common ones, also with a quoted foreign error message; in German\n// or French prose almost none are\nconst COMMON_ENGLISH = new Set('the a an and or of to in on for with is are be this that it your you we our please can not from as by at if which what when'.split(' '));\nconst MIN_ENGLISH_SHARE = 0.15;\nconst notEnglish = (text) => {\n  const proseWords = text.split('\\n').filter(l => !/^\\s/.test(l)).join(' ').replace(/https?:\\/\\/\\S+/g, ' ').toLowerCase().match(/\\p{L}+/gu) || [];\n  const englishShare = proseWords.filter(w => COMMON_ENGLISH.has(w)).length / (proseWords.length || 1);\n  return proseWords.length >= 30 && englishShare < MIN_ENGLISH_SHARE\n    ? `not in English (${Math.round(englishShare * 100)}% of its words are common English words; English text has about a third)` : '';\n};\n\n// Links: only those checked in this run. Returns what is wrong, as \"a docs link that was not checked in this run: <url>\"\nconst linkProblems = (text) => {\n  const found = [];\n  // KB links: only the URLs Find KB checked and Pick References picked in this run, exactly as given. Each such URL is\n  // taken out of the text where it stands whole (not followed by more URL characters); any checkmk.atlassian.net link\n  // left was not picked.\n  let rest = text;\n  for (const u of [...new Set(ctx.kbUrls || [])].sort((a, b) => b.length - a.length)) {\n    rest = rest.replace(new RegExp(u.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '(?![\\\\w#/?%&=+~-]|\\\\.\\\\w)', 'g'), ' ');\n  }\n  const unchecked = [...new Set(rest.match(/(?:https?:\\/\\/)?checkmk\\.atlassian\\.net\\/\\S*/gi) || [])];\n  if (unchecked.length) found.push('a KB link that was not checked in this run: ' + unchecked.join(', '));\n  // Docs links: a picked URL exactly as given, or a plain link to a page in this run's docs index (such as the support\n  // diagnostics guide the skills name). Only English, and only latest, master or saas: never a version number.\n  const pickedDocs = new Set((ctx.docsUrls || []).map(u => u.replace(/^https?:\\/\\/[^/]+\\//, '')));\n  const badDocs = [...new Set((text.match(/(?:https?:\\/\\/)?docs\\.checkmk\\.com\\/[^\\s<>\"'()\\[\\]{}]*/gi) || []).map(u => u.replace(/[.,;:!?]+$/, '')))].filter(u => {\n    const m = u.match(/^(?:https?:\\/\\/)?docs\\.checkmk\\.com\\/((latest|master|saas)\\/en\\/([\\w.-]+\\.html))(#[\\w.-]+)?$/);\n    return !m || !(pickedDocs.has(m[1] + (m[4] || '')) || (!m[4] && (docs.pages?.[m[2]] || []).includes(m[3])));\n  });\n  if (badDocs.length) found.push('a docs link that was not checked in this run: ' + badDocs.join(', '));\n  // Catalog links: only the pages of the catalog of check plug-ins that Find Integrations checked and Pick References\n  // picked in this run, exactly as given (with or without www. or a trailing slash)\n  const bare = (u) => u.replace(/^https?:\\/\\//i, '').replace(/^www\\./i, '').replace(/\\/+$/, '').toLowerCase();\n  const pickedCatalog = new Set((ctx.catalogUrls || []).map(bare));\n  const badCatalog = [...new Set((text.match(/(?:https?:\\/\\/)?(?:www\\.)?checkmk\\.com\\/integrations(?![\\w-])[^\\s<>\"'()\\[\\]{}]*/gi) || []).map(u => u.replace(/[.,;:!?]+$/, '')))]\n    .filter(u => !pickedCatalog.has(bare(u)));\n  if (badCatalog.length) found.push('a catalog link that was not checked in this run: ' + badCatalog.join(', '));\n  // Werk links: only the werks Pick References picked in this run\n  const werkIds = new Set((ctx.werkIds || []).map(String));\n  const badWerks = [...new Set([...text.matchAll(/(?:https?:\\/\\/)?(?:www\\.)?checkmk\\.com\\/werk\\/(\\d+)/gi)].map(m => m[1]))].filter(id => !werkIds.has(id));\n  if (badWerks.length) found.push('a werk link that was not picked in this run: ' + badWerks.map(id => `https://checkmk.com/werk/${id}`).join(', '));\n  return found;\n};\n\n// Checks before anything reaches the customer\nconst problems = [];\n// A hand-off (reply rule 6): the first line \"NO_REPLY: <why>\", then the model's note for the Checkmk support engineer\n// who takes over (each part of the request answered or unknown, the evidence, a draft reply). Nothing of it reaches\n// the customer: the note goes into the internal note under Hand-off, with any link in it that was not checked\nconst handoff = reply.match(/^NO_REPLY\\b:?[ \\t]*(.*)/);\nlet handoffNote = '';\nconst handoffChecks = [];\nif (handoff) {\n  problems.push('the model handed off: ' + (handoff[1].trim().replace(/\\.+$/, '') || 'no reason given'));\n  handoffNote = reply.slice(handoff[0].length).trim();\n  for (const p of linkProblems(handoffNote)) handoffChecks.push(`Check before you use it: the note has ${p}.`);\n  const lang = notEnglish(handoffNote);\n  if (lang) handoffChecks.push(`The note is ${lang}.`);\n} else {\n  if (reply.length < 80) problems.push('the reply is empty or too short');\n  if (/^[\\[{]/.test(reply) || /\"(customer_reply|internal_summary|confidence)\"\\s*:/.test(reply)) {\n    problems.push('the reply looks like JSON, not a message');\n  }\n  const lang = notEnglish(reply);\n  if (lang) problems.push(`the reply is ${lang}`);\n  const prefix = t.ticketKey.split('-')[0];\n  const others = [...new Set(reply.match(new RegExp(`\\\\b${prefix}-\\\\d+\\\\b`, 'g')) || [])].filter(k => k !== t.ticketKey);\n  if (others.length) problems.push('the reply mentions other tickets: ' + others.join(', '));\n  const banned = reply.match(/other customers|we have seen this before|internal note|\\b(our|the) develop(ment|ers?) team\\b|\\bescalate (this|the issue|it|your)\\b|\\bonce we (have|receive|get)\\b/i);\n  if (banned) problems.push(`the reply contains \"${banned[0]}\"`);\n  for (const p of linkProblems(reply)) problems.push(`the reply has ${p}`);\n  // Source code: only for Checkmk support, in the internal note; never in the reply\n  const badCode = [...new Set(reply.match(/(?:https?:\\/\\/)?(?:www\\.)?(?:github\\.com|raw\\.githubusercontent\\.com)\\/checkmk\\/checkmk(?![\\w-])[^\\s<>\"'()\\[\\]{}]*/gi) || [])];\n  if (badCode.length) problems.push('the reply links Checkmk\\'s source code, which goes only into the internal note: ' + badCode.join(', '));\n}\n// A reply that failed a check goes into the internal note as a draft, for the engineer to correct and send\nconst draft = !handoff && problems.length && reply.trim() ? reply : '';\n\n// Plain text (the skills' format) -> Jira wiki markup:\n// command lines (indented 2+ spaces) go into {noformat} so \"--\", \"*\", \"~\" and \"{\" stay as typed;\n// in prose, the same characters are escaped; URLs stay clickable.\nconst isUrl = (l) => /^\\s*https?:\\/\\/\\S+\\s*$/.test(l);\nconst isListItem = (l) => /^([-*•]|\\d+[.)])\\s/.test(l.trim());\nconst isSentence = (l) => l.trim().split(/\\s+/).length >= 8 && /[.?!:]$/.test(l.trim());\nconst isCommand = (l) => /^ {2,}\\S/.test(l) && !isUrl(l) && !isListItem(l) && !isSentence(l);\nconst escapeProse = (l) => l.replace(/(https?:\\/\\/\\S+)|--|[{[*~^]/g, (m, url) => (url ? url : m === '--' ? '\\\\-\\\\-' : '\\\\' + m));\nconst toJiraWiki = (text) => {\n  const lines = [];\n  let block = [];\n  const flush = () => { if (block.length) { lines.push('{noformat}', ...block, '{noformat}'); block = []; } };\n  for (const line of text.split('\\n')) {\n    if (isCommand(line)) { block.push(line.replace(/^ {2}/, '')); continue; }\n    flush();\n    lines.push(escapeProse(line.trim() === '' ? '' : /^\\s/.test(line) ? line.trim() : line));\n  }\n  flush();\n  return lines.join('\\n');\n};\nconst body = toJiraWiki(reply);\n\n// REPLY_PUBLICLY in Config: true = the customer sees the reply; false = internal comment, an agent replies.\n// Route Ticket: the route agent, or a routing error, keeps the reply internal as well.\nconst configPublic  = cfg.REPLY_PUBLICLY === true || cfg.REPLY_PUBLICLY === 'true';\nconst routedToAgent = routing.applied === true && routing.route === 'agent';\nconst replyPublicly = configPublic && !routedToAgent;\nconst base = String(cfg.JIRA_BASE_URL).replace(/\\/+$/, '');\n\n// COMMENT_MODE: 'servicedesk' (Jira Service Management, such as SUP) can post public or internal comments.\n// Any other value posts through the plain Jira API, which has no internal comments: there, only public replies\n// are posted, and no internal note.\nconst serviceDesk = cfg.COMMENT_MODE === 'servicedesk';\nconst commentUrl = serviceDesk\n  ? `${base}/rest/servicedeskapi/request/${t.ticketKey}/comment`\n  : `${base}/rest/api/2/issue/${t.ticketKey}/comment`;\n\n// Post only a reply that passed every check; never a visible comment when REPLY_PUBLICLY is false\nconst postReply = problems.length === 0 && (serviceDesk || replyPublicly);\nconst replyComment = serviceDesk ? { body, public: replyPublicly } : { body };\n\n// Route Ticket: a public data request that was posted for the customer moves the ticket to ROUTE_PUBLIC_STATUS (Config),\n// such as \"Waiting for customer\"; empty = the status stays. Set Status? → Get Transitions → Pick Transition → Set Status\nconst statusTarget = routing.applied === true && routing.route === 'public' && postReply && replyPublicly\n  ? String(cfg.ROUTE_PUBLIC_STATUS ?? '').trim() : '';\n\n// ── Code: places in Checkmk's source code for Checkmk support (Find Code, Read Code, Pick Code); never in the reply ──\n// Only a line from Read Code's outline is linked, at the tag Find Code read: the newest patch release of the customer's\n// major version\nconst read = $('Read Code').isExecuted ? $('Read Code').first().json : null;\nconst codeNotes = [...(code.error ? [`Find Code failed (${String(code.error.message || code.error).slice(0, 150)}); the code was not searched, and the reply got no lifecycle status.`] : []), ...(code.notProcessed || [])];\nconst codeLinks = [];\nif (read?.error) codeNotes.push(`Read Code failed (${String(read.error.message || read.error).slice(0, 150)}); no code link.`);\nif (read && !read.error) {\n  codeNotes.push(...(read.notProcessed || []));\n  if (Object.keys(read.entries || {}).length) {\n    try {\n      const a = $('Pick Code').isExecuted ? $('Pick Code').first().json : { error: 'it did not run' };\n      if (a.error) throw new Error(String(a.error.message || a.error));\n      const s = String(a.text || '').replace(/```(?:json)?/gi, '');\n      if (s.indexOf('{') < 0) throw new Error('no JSON object in its answer');\n      const r = JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1));\n      for (const p of Array.isArray(r.picked) ? r.picked : []) {\n        const path = String(p?.path || '').trim().replace(/^\\.?\\/+/, '');\n        const line = Number(String(p?.line ?? '').replace(/^L/i, ''));\n        const at = (read.entries[path] || []).find(([n]) => n === line);\n        if (!at || codeLinks.some(x => x.path === path && x.line === line) || codeLinks.length >= read.maxLinks) continue;\n        codeLinks.push({ path, line, what: at[1], why: String(p.why || '').trim(), url: `${read.repoUrl}/blob/${read.tag}/${path}#L${line}` });\n      }\n      if (!codeLinks.length) codeNotes.push(`Code searched at ${read.versionNote}: no place in ${Object.keys(read.entries).join(', ')} fits this request.`);\n    } catch (e) {\n      codeNotes.push(`Pick Code gave no usable answer (${String(e.message).slice(0, 150)}); no code link.`);\n    }\n  }\n}\nconst codeItems = codeLinks.length ? [\n  `For Checkmk support, not in the reply: Checkmk's source code at ${read.versionNote}.`,\n  ...codeLinks.map(x => `${x.path}, line ${x.line} (${x.what}): ${x.why} ${x.url}`),\n  ...codeNotes,\n] : codeNotes;\n\n// ── The internal note: what did not reach the model, or was cut, and why ──\n// Each node lists this in its notProcessed output. Setting names in CAPITALS are Config fields\n// or constants at the top of the node named next to them.\n// Support diagnostics dumps over MAX_SDDUMP_MB were not read: listed first, for Checkmk support to review.\n// The routing line comes first, then the model's hand-off note; a reply that failed a check last: both as the model\n// wrote them.\nconst forSupport = files.forSupport || [];\n\n// Routing (Route Ticket, see the note Routing): with ROUTING_MODE on or dry-run, one line on every ticket\nconst plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;\nconst routingItems = [];\nif (routing.mode && routing.mode !== 'off') {\n  const f = routing.facts;\n  const facts = f ? ` Facts: ${plural(f.attachments, 'attachment')}, ${plural(f.descriptionChars, 'character')} in the description, ${f.pastedEvidence.length ? 'pasted evidence: ' + f.pastedEvidence.join(', ') : 'no pasted evidence'}.` : '';\n  const where = { public: 'public data request', current: 'current flow', agent: 'agent' }[routing.route] || routing.route;\n  const which = `${routing.rule ? `rule \"${routing.rule}\"` : 'no rule matched'}, rules ${routing.rulesHash}`;\n  if (routing.error) {\n    routingItems.push(`Routing error: ${routing.error}.${facts} ${routing.applied ? 'Sent to an agent.' : 'Not applied: ROUTING_MODE = dry-run.'}`);\n  } else if (!routing.applied) {\n    routingItems.push(`Would route: ${where} (${which}).${facts} Not applied: ROUTING_MODE = dry-run.`);\n  } else {\n    const but = routing.route !== 'public' ? ''\n      : handoff ? ' But the model handed off (NO_REPLY): nothing was posted for the customer.'\n      : problems.length ? ' But a check failed: the reply was not posted (see Reply).'\n      : !configPublic ? ' But REPLY_PUBLICLY = false: the reply was posted as an internal comment.'\n      : '';\n    routingItems.push(`Routed: ${where} (${which}).${facts}${but}`);\n  }\n}\nconst sections = [\n  ['Routing',     routingItems],\n  ['Hand-off',    handoffChecks, handoffNote],\n  ['Needs Checkmk support', forSupport],\n  ['Messages',    t.notProcessed || []],\n  ['Attachments', files.notProcessed || []],\n  ['Skills',      [...(router.notProcessed || []), ...(ctx.notProcessed || [])]],\n  ['Werks',       werks.notProcessed || []],\n  ['KB',          kb.notProcessed || []],\n  ['Docs',        docs.notProcessed || []],\n  ['Catalog',     integ.notProcessed || []],\n  ['References',  ctx.referenceNotes || []],\n  ['Code',        codeItems],\n  ['Reply',       problems.map(p => `Not posted: ${p}.`)],\n  ['Draft reply (not posted)', [], draft],\n].filter(([, items, text]) => items.length || text);\nconst skillsLabel = `taa-skills-${router.bundleHash}`;\n// Jira wiki: escape markup characters, show setting names as {{monospace}}; no bold\n// \"---\" is escaped dash by dash: unescaped, Jira shows an em dash\n// The model's text is converted as a reply is: its command lines go into {noformat}\nconst wikiLine = (line) => line === '---' ? '\\\\-\\\\-\\\\-' : escapeProse(line).replace(/\\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\\b/g, '{{$&}}');\nconst noteHead = [`${NOTE_PREFIX} Internal comment from AI, I hope it is useful:`];\nconst noteTail = ['', '---', `${skillsLabel} (SKILLS_REF = ${cfg.SKILLS_REF} in Config)`];   // the skills version, last\nconst noteParts = sections.map(([title, items, text]) => ({\n  text: ['', `${title}:`, ...(text ? [text] : []), ...items.map(i => `- ${i}`)].join('\\n'),\n  wiki: ['', wikiLine(`${title}:`), ...(text ? [toJiraWiki(text)] : []), ...items.map(i => wikiLine(`- ${i}`))].join('\\n'),\n}));\nconst noteText = sections.length ? [...noteHead, ...noteParts.map(p => p.text), ...noteTail].join('\\n') : '';\nconst noteBody = sections.length ? [...noteHead.map(wikiLine), ...noteParts.map(p => p.wiki), ...noteTail.map(wikiLine)].join('\\n') : '';\nconst postNote = serviceDesk && sections.length > 0;\nconst noteComment = { body: noteBody, public: false };\n\nconst labels = !postReply ? [cfg.HANDOFF_LABEL, skillsLabel]           // nothing posted: an agent takes over\n  : !replyPublicly ? [cfg.HANDOFF_LABEL, skillsLabel]                  // internal reply: an agent replies\n  : forSupport.length ? [cfg.PUBLIC_REPLY_LABEL, cfg.HANDOFF_LABEL, skillsLabel]   // the customer has our reply; an agent reviews the dump\n  : [cfg.PUBLIC_REPLY_LABEL, skillsLabel];                             // the customer has our reply\n\nreturn [{\n  json: {\n    ticketKey: t.ticketKey,\n    postReply,\n    replyPublicly,\n    problems,\n    handedOff: Boolean(handoff),\n    routing,\n    forSupport,\n    reply: body,\n    postNote,\n    noteText,\n    commentUrl,\n    replyComment,\n    noteComment,\n    labels,\n    statusTarget,\n    skillsRef: cfg.SKILLS_REF,\n    bundleHash: router.bundleHash,\n    pickedSkills: ctx.pickedSkills,\n    werkIds: ctx.werkIds,\n    kbUrls: ctx.kbUrls,\n    docsUrls: ctx.docsUrls,\n    catalogUrls: ctx.catalogUrls,\n    codeLinks: codeLinks.map(x => x.url),\n    lifecycle: ctx.lifecycle,\n    routerReason: ctx.routerReason,\n  }\n}];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        58672,
-        39504
+        65232,
+        44000
       ],
-      "id": "79e00b6d-619b-45ea-84e0-40a2e20566a9",
+      "id": "3e08cbc0-8e88-48fa-91e0-ab29499ba072",
       "name": "Format Reply"
     },
     {
@@ -648,10 +654,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        59056,
-        39408
+        65616,
+        43904
       ],
-      "id": "a3f3a93a-063b-4ad5-b0f1-1a44cdbfc7ff",
+      "id": "45d3ec6c-22db-4c3b-9824-1366f4efab24",
       "name": "Post Reply",
       "retryOnFail": true,
       "maxTries": 2,
@@ -676,11 +682,108 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        59728,
-        39504
+        66288,
+        44000
       ],
-      "id": "179427db-fb87-4377-a962-a510b3c85699",
+      "id": "28604160-b6da-4d90-abaa-df6adf771c3e",
       "name": "Add Labels",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "sBWRkWLfQdqqMuD1",
+          "name": "Bearer Auth account JIRA_T29_TEST_TOKEN"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb793608-88b0-48c0-a554-b5067810655f",
+              "leftValue": "={{ $('Format Reply').first().json.statusTarget }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        66512,
+        44000
+      ],
+      "id": "30d683a1-9a4e-4a98-b7c8-dc27fee0865b",
+      "name": "Set Status?"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Config').first().json.JIRA_BASE_URL.replace(/\\/+$/, '') }}/rest/api/2/issue/{{ $('Format Reply').first().json.ticketKey }}?fields=status&expand=transitions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        66736,
+        43904
+      ],
+      "id": "d871e2a5-d021-4cb5-9292-06458096bc11",
+      "name": "Get Transitions",
+      "retryOnFail": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "sBWRkWLfQdqqMuD1",
+          "name": "Bearer Auth account JIRA_T29_TEST_TOKEN"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ─── Pick Transition: the transition that moves the ticket to ROUTE_PUBLIC_STATUS (Config), see Format Reply ───\n// Matches the status a transition leads to, by name (case ignored), not the transition's own name or id: any Jira\n// workflow works. Already in that status: nothing to do. No transition leads there: the run fails here and names the\n// statuses the ticket can reach; the reply, the internal note and the labels are posted by then.\nconst fr     = $('Format Reply').first().json;\nconst target = String(fr.statusTarget || '').trim();\nconst issue  = $input.first().json;\nconst same   = (name) => String(name || '').trim().toLowerCase() === target.toLowerCase();\n\nconst current = issue.fields?.status?.name || '';\nif (same(current)) return [];\n\nconst transitions = issue.transitions || [];\nconst hit = transitions.find((x) => same(x.to?.name));\nif (!hit) {\n  const reachable = [...new Set(transitions.map((x) => x.to?.name).filter(Boolean))];\n  throw new Error(`${fr.ticketKey} is in the status \"${current}\", and no transition from there leads to \"${target}\" (ROUTE_PUBLIC_STATUS in Config). `\n    + `It can go to: ${reachable.length ? reachable.map((s) => `\"${s}\"`).join(', ') : 'no other status'}. `\n    + 'Check the status name, the Jira workflow, and that the bot account has the permission Transition Issues.');\n}\nreturn [{ json: { ticketKey: fr.ticketKey, from: current, to: hit.to.name, transitionId: hit.id, transitionName: hit.name } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        66960,
+        43904
+      ],
+      "id": "95e6b00e-f73d-4db3-bc1b-145de9bb345e",
+      "name": "Pick Transition"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.JIRA_BASE_URL.replace(/\\/+$/, '') }}/rest/api/2/issue/{{ $('Format Reply').first().json.ticketKey }}/transitions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ transition: { id: $json.transitionId } }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        67184,
+        43904
+      ],
+      "id": "3527c84a-6a0b-4e4b-9a8f-4b5ce623f789",
+      "name": "Set Status",
       "credentials": {
         "httpBearerAuth": {
           "id": "sBWRkWLfQdqqMuD1",
@@ -717,10 +820,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        59280,
-        39504
+        65840,
+        44000
       ],
-      "id": "dc7ba1e2-5827-426a-a83c-3bf6d1aa4a39",
+      "id": "98d76364-a1f2-4b29-b86f-ecd67838581d",
       "name": "Post Note?"
     },
     {
@@ -737,10 +840,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        59504,
-        39408
+        66064,
+        43904
       ],
-      "id": "2113ba8c-f41c-46a7-a21e-627239cf01e4",
+      "id": "48b58dab-8365-432f-a515-64e6b538b3d5",
       "name": "Post Note",
       "retryOnFail": true,
       "maxTries": 2,
@@ -766,10 +869,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        55792,
-        39360
+        62352,
+        43856
       ],
-      "id": "a46f6733-f2b4-4b7f-9c70-ea341883478e",
+      "id": "6260f6d6-480c-464a-9e74-a4995e3ae73f",
       "name": "Fetch Releases",
       "retryOnFail": true,
       "maxTries": 2,
@@ -790,10 +893,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        55984,
-        39360
+        62544,
+        43856
       ],
-      "id": "07bfb79d-20cd-4e81-a923-88976b29e812",
+      "id": "4856093f-0ce4-401a-9434-acc851ff78d1",
       "name": "Fetch Werks",
       "retryOnFail": true,
       "maxTries": 2,
@@ -806,10 +909,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        56176,
-        39360
+        62736,
+        43856
       ],
-      "id": "cfcf291d-f972-4309-b2c5-676809c58a25",
+      "id": "8e939e10-f28d-4c9b-8ee9-735faaf1bbc3",
       "name": "Find Werks"
     },
     {
@@ -837,10 +940,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        55984,
-        39504
+        62544,
+        44000
       ],
-      "id": "996850d6-a742-431b-b9f5-84f47ca19978",
+      "id": "fd81286f-ee5f-44b5-875d-0c0ba6109866",
       "name": "Fetch KB",
       "retryOnFail": true,
       "maxTries": 2,
@@ -853,10 +956,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        56176,
-        39504
+        62736,
+        44000
       ],
-      "id": "6eda5a06-f2e1-4d7c-a715-6a2861ea9bdb",
+      "id": "ecb53d7e-0b4f-420c-80dd-4c1461bd482b",
       "name": "Find KB"
     },
     {
@@ -866,10 +969,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        56176,
-        39648
+        62736,
+        44144
       ],
-      "id": "3c17df9a-4874-4e4a-9469-c1adf156ba6b",
+      "id": "5e5b4d75-4cc4-4fdb-a38a-531da318cf6a",
       "name": "Find Docs"
     },
     {
@@ -881,10 +984,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        56368,
-        39488
+        62928,
+        43984
       ],
-      "id": "c20698d8-30d9-4a63-9261-c8c06019024e",
+      "id": "25026208-e3a7-4e04-bd29-00136fdadca0",
       "name": "Merge References"
     },
     {
@@ -894,10 +997,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        56592,
-        39504
+        63152,
+        44000
       ],
-      "id": "28624ea2-03a3-4676-9b16-d3fd3b5aff10",
+      "id": "15fd1606-9fea-4cbf-8ef6-7532a34195a0",
       "name": "Build Pick Prompt"
     },
     {
@@ -909,10 +1012,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        56816,
-        39504
+        63376,
+        44000
       ],
-      "id": "2e85f99f-0032-4bfb-999e-e9fdcd6d3039",
+      "id": "f4f0fc9a-b3a0-449b-8bf0-f560ca8b96b0",
       "name": "Pick References",
       "retryOnFail": true,
       "maxTries": 2,
@@ -932,10 +1035,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
       "typeVersion": 1,
       "position": [
-        56816,
-        39728
+        63376,
+        44224
       ],
-      "id": "a2083d80-dfa5-476e-add4-48742da868b0",
+      "id": "f9580b3d-faff-4c52-b4b0-ded134259ba2",
       "name": "Vertex Pick Model",
       "credentials": {
         "googleApi": {
@@ -953,10 +1056,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        58672,
-        39936
+        65232,
+        44432
       ],
-      "id": "7a967dde-bbee-4694-aa91-17df17bb4741",
+      "id": "f277a931-171e-45bf-8c5d-12a2a6e6c2e3",
       "name": "Note: Docs"
     },
     {
@@ -968,10 +1071,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        59952,
-        39936
+        66512,
+        44432
       ],
-      "id": "dacc9f4e-0d5b-471d-afe3-2296f27b58fd",
+      "id": "31b62a02-22d0-4869-8b16-497bfe69cbdf",
       "name": "Note: Pick References"
     },
     {
@@ -983,10 +1086,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        56112,
-        39936
+        62672,
+        44432
       ],
-      "id": "8c57ae5c-275b-46a0-bea9-ac72703a3e2d",
+      "id": "cf40f9d7-c070-4b2a-8763-a79ef79ec87a",
       "name": "Note: Werks1"
     },
     {
@@ -998,10 +1101,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        57392,
-        39936
+        63952,
+        44432
       ],
-      "id": "c6620e3d-c7ce-4a51-bed6-d17df88dd7c7",
+      "id": "1e76cfe6-e410-4f0a-8b77-80d94c0eb5ac",
       "name": "Note: KB1"
     },
     {
@@ -1013,45 +1116,45 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        52768,
-        38944
+        59328,
+        43440
       ],
-      "id": "9c9267f1-ce0f-4906-a65a-a451566ed9a3",
+      "id": "01a768f5-08fc-4f16-97b6-ce8450e779a6",
       "name": "Note: Setup"
     },
     {
       "parameters": {
-        "content": "## 3. Reply and internal note\n**Write Reply** (AI Agent, no tools) writes the reply and sees the images. **Format Reply** checks it, converts it for Jira and outputs:\n- `postReply`: whether to post the reply\n- `postNote`: whether to post the internal note\n- `labels`: which labels to add\n- `problems`: why the reply was not posted\n\n| Reply | REPLY_PUBLICLY = true | REPLY_PUBLICLY = false |\n|---|---|---|\n| Passes its checks | Public comment; labels `taa-replied-publicly`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |\n| Passes its checks, a dump over MAX_SDDUMP_MB was not read | Public comment; labels `taa-replied-publicly`, `taa-needs-agent`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |\n| Model hands off (NO_REPLY) or a check fails | No reply; the internal note has the hand-off note or the draft reply; labels `taa-needs-agent`, `taa-skills-<hash>` | No reply; the internal note has the hand-off note or the draft reply; labels `taa-needs-agent`, `taa-skills-<hash>` |\n| Routed to `agent`, or a routing error (ROUTING_MODE = on) | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |\n\nWith ROUTING_MODE = on (see the note **Routing**), the route `public` adds ROUTE_PUBLIC_INSTRUCTION to the model's instructions and is then the rows above; `current` is the rows above.\n\n**Internal note** (`postNote`): an internal comment that starts with `[taa-internal-comment]`. It starts with Routing (with ROUTING_MODE on or dry-run: the route, the rule, the fingerprint of the rules and the facts), then lists what did not reach the model, or was cut, and why, under Hand-off (the model's note when it handed off: each part of the request answered or unknown, the evidence, a draft reply), Needs Checkmk support (dumps over MAX_SDDUMP_MB, not read), Messages, Attachments, Skills, Werks, KB, Docs, Catalog, References, Code, Reply and Draft reply (not posted) (a reply that failed a check). *Code* also gives Checkmk support the places in Checkmk's source code that Pick Code found (see the note **Code**). Its last line, after a line `---`, names the skills version (`taa-skills-<hash>` and SKILLS_REF). Plain text, no bold; setting names in monospace. Each line names the setting that caused it, for example `MAX_ATTACHMENT_MB = 100 in Config` or `MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments`. It is posted only when there is something to list (with ROUTING_MODE on or dry-run: on every ticket), and only with COMMENT_MODE = servicedesk. Normalize Ticket, Read Attachments, Build Router Prompt and Assemble Skill Context collect the lines in their `notProcessed` output; Format Reply adds the reply's problems.\n\n**After Format Reply:** **Post Reply?** → **Post Reply** → **Post Note?** → **Post Note** → **Add Labels**. A false branch skips the next node. Add Labels always runs, so every processed ticket gets a label and the next run skips it. Remove the labels to run a ticket again.\n\n**Tested** (2026-12-04, n8n 2.6.4, stand-ins for Jira, GitHub and the model):\n\n| Run | Reply | Internal note |\n|---|---|---|\n| All attachment types, REPLY_PUBLICLY = true | public | posted: other users' comment and file, GIF, binary, PDF, sddump with digest, long log as excerpt, file over MAX_ATTACHMENT_MB |\n| Model hands off, REPLY_PUBLICLY = false | none; labels `taa-needs-agent`, `taa-skills-<hash>` | posted, under Reply |\n| Nothing left out or cut | public | not posted |\n| MAX_COMMENTS = 0, MAX_IMAGES = 0, small MAX_ATTACHMENT_MB and MAX_SKILL_CHARS, long description | public | posted, naming each setting |\n| sddump of 99.6 MB (572 MB unpacked, 3012 files) with the other files | public | posted: file list shortened, logs as excerpts, files not read. Read Attachments took 75 s: about 60 s to load the file from n8n, 15 s to unpack |\n| Two dumps, 1.29 GB and 58 MB unpacked, with the other files | public | posted: each dump within its share, newest log lines first. Read Attachments took 85 s |",
+        "content": "## 3. Reply and internal note\n**Write Reply** (AI Agent, no tools) writes the reply and sees the images. **Format Reply** checks it, converts it for Jira and outputs:\n- `postReply`: whether to post the reply\n- `postNote`: whether to post the internal note\n- `labels`: which labels to add\n- `statusTarget`: the status to move the ticket to (ROUTE_PUBLIC_STATUS), or empty\n- `problems`: why the reply was not posted\n\n| Reply | REPLY_PUBLICLY = true | REPLY_PUBLICLY = false |\n|---|---|---|\n| Passes its checks | Public comment; labels `taa-replied-publicly`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |\n| Passes its checks, a dump over MAX_SDDUMP_MB was not read | Public comment; labels `taa-replied-publicly`, `taa-needs-agent`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |\n| Model hands off (NO_REPLY) or a check fails | No reply; the internal note has the hand-off note or the draft reply; labels `taa-needs-agent`, `taa-skills-<hash>` | No reply; the internal note has the hand-off note or the draft reply; labels `taa-needs-agent`, `taa-skills-<hash>` |\n| Routed to `agent`, or a routing error (ROUTING_MODE = on) | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` | Internal comment; labels `taa-needs-agent`, `taa-skills-<hash>` |\n\nWith ROUTING_MODE = on (see the note **Routing**), the route `public` adds ROUTE_PUBLIC_INSTRUCTION to the model's instructions and is then the rows above; `current` is the rows above.\n\n**Internal note** (`postNote`): an internal comment that starts with `[taa-internal-comment]`. It starts with Routing (with ROUTING_MODE on or dry-run: the route, the rule, the fingerprint of the rules and the facts), then lists what did not reach the model, or was cut, and why, under Hand-off (the model's note when it handed off: each part of the request answered or unknown, the evidence, a draft reply), Needs Checkmk support (dumps over MAX_SDDUMP_MB, not read), Messages, Attachments, Skills, Werks, KB, Docs, Catalog, References, Code, Reply and Draft reply (not posted) (a reply that failed a check). *Code* also gives Checkmk support the places in Checkmk's source code that Pick Code found (see the note **Code**). Its last line, after a line `---`, names the skills version (`taa-skills-<hash>` and SKILLS_REF). Plain text, no bold; setting names in monospace. Each line names the setting that caused it, for example `MAX_ATTACHMENT_MB = 100 in Config` or `MAX_TEXT_CHARS_PER_FILE = 40000 in Read Attachments`. It is posted only when there is something to list (with ROUTING_MODE on or dry-run: on every ticket), and only with COMMENT_MODE = servicedesk. Normalize Ticket, Read Attachments, Build Router Prompt and Assemble Skill Context collect the lines in their `notProcessed` output; Format Reply adds the reply's problems.\n\n**After Format Reply:** **Post Reply?** → **Post Reply** → **Post Note?** → **Post Note** → **Add Labels**. A false branch skips the next node. Add Labels always runs, so every processed ticket gets a label and the next run skips it. Remove the labels to run a ticket again. Then **Set Status?** → **Get Transitions** → **Pick Transition** → **Set Status** move a ticket whose public data request was posted to ROUTE_PUBLIC_STATUS (see the note **Routing**).\n\n**Tested** (2026-12-04, n8n 2.6.4, stand-ins for Jira, GitHub and the model):\n\n| Run | Reply | Internal note |\n|---|---|---|\n| All attachment types, REPLY_PUBLICLY = true | public | posted: other users' comment and file, GIF, binary, PDF, sddump with digest, long log as excerpt, file over MAX_ATTACHMENT_MB |\n| Model hands off, REPLY_PUBLICLY = false | none; labels `taa-needs-agent`, `taa-skills-<hash>` | posted, under Reply |\n| Nothing left out or cut | public | not posted |\n| MAX_COMMENTS = 0, MAX_IMAGES = 0, small MAX_ATTACHMENT_MB and MAX_SKILL_CHARS, long description | public | posted, naming each setting |\n| sddump of 99.6 MB (572 MB unpacked, 3012 files) with the other files | public | posted: file list shortened, logs as excerpts, files not read. Read Attachments took 75 s: about 60 s to load the file from n8n, 15 s to unpack |\n| Two dumps, 1.29 GB and 58 MB unpacked, with the other files | public | posted: each dump within its share, newest log lines first. Read Attachments took 85 s |",
         "height": 1100,
         "width": 1520
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        55456,
-        37808
+        62016,
+        42304
       ],
-      "id": "e6d5acd8-cf53-4d40-9e84-ca96c79cf48e",
+      "id": "39988b06-e94a-4b99-b595-f98b4384ea66",
       "name": "Note: Output"
     },
     {
       "parameters": {
-        "content": "## Routing: a public data request for unclear tickets\n**Route Ticket** (after Should Reply?) decides from facts it counts, never from the model, how the reply goes out. Config: `ROUTING_MODE`, `ROUTING_RULES`, `PASTED_EVIDENCE_PATTERNS`, `ROUTE_PUBLIC_INSTRUCTION`.\n\n**Facts**\n- `attachments`: the reporter's files on the ticket, also those too large to read. Files of other users do not count\n- `descriptionChars`: the description's characters without Jira markup (`{code}`, `{noformat}`, `{quote}`, `{panel}`, `{color}`, `{anchor}` tags, embedded images, link targets, heading marks), white space collapsed. Greetings and signatures count; the title does not\n- `pastedEvidence`: the names of the PASTED_EVIDENCE_PATTERNS that match the description or a reporter comment the model reads (MAX_COMMENTS)\n\n**Rules** (`ROUTING_RULES`, a JSON list), for example\n`{ \"rule\": \"short, nothing attached or pasted\", \"attachments\": \"none\", \"pastedEvidence\": false, \"descriptionShorterThan\": 200, \"route\": \"public\" }`\n- Checked from top to bottom. The first rule whose conditions all hold decides; the rules after it are not checked\n- `\"off\": true` skips a rule; its conditions are not checked\n- A rule without conditions matches every ticket: put it last, as the catch-all\n- No rule matches: the current flow\n\n| Condition | Values | Holds when |\n|---|---|---|\n| `attachments` | `\"none\"` / `\"some\"` | 0 / at least 1 attachment |\n| `pastedEvidence` | `true` / `false` | a pattern matches / none matches |\n| `descriptionShorterThan` | a number | `descriptionChars` is below it (200 is not below 200) |\n\n| Route | What happens |\n|---|---|\n| `public` | A public data request: the model gets ROUTE_PUBLIC_INSTRUCTION after its hand-off rule; the reply is posted publicly when it passes its checks |\n| `current` | The flow as without routing: the skills decide (an answer, a data request or a hand-off) |\n| `agent` | An internal comment and `taa-needs-agent`, as with REPLY_PUBLICLY = false |\n\n| ROUTING_MODE | Rules | Effect | Internal note |\n|---|---|---|---|\n| `off` (or empty) | not read | none: the flow as before | nothing about routing |\n| `dry-run` | checked | none | `Would route: … Not applied: ROUTING_MODE = dry-run.` |\n| `on` | checked | applied | `Routed: …` |\n\n**Always, whatever the rules say**\n- A reply that fails a check (an unchecked link, not in English, …) is never posted: the internal note has it as a draft, and the ticket gets `taa-needs-agent`\n- A hand-off (NO_REPLY) posts nothing, also on the route `public`\n- REPLY_PUBLICLY = false keeps every reply internal\n- A routing error (invalid JSON, an unknown condition, value or route, a pattern that does not compile, an empty list, another ROUTING_MODE) sends the ticket to an agent, and the internal note starts with what is wrong. ROUTING_MODE = off ignores the rules, so a broken list can be switched off\n\n**Internal note**: with ROUTING_MODE on or dry-run, every ticket gets one, and it starts with the routing line, for example\n`Routed: public data request (rule \"short, nothing attached or pasted\", rules 7080bb99). Facts: 0 attachments, 46 characters in the description, no pasted evidence.`\n`rules <fingerprint>` changes when ROUTING_RULES or PASTED_EVIDENCE_PATTERNS change (not for spacing), so an older ticket shows which rules routed it. No label records the route.\n\n**To check how a ticket was routed**\n- Rule: the name in quotes is the `\"rule\"` of an entry in ROUTING_RULES (Config); the facts in the line show why its conditions held\n- Run: Executions → the ticket's execution → **Route Ticket**: its output `routing` has mode, applied, route, rule, facts, **rulesHash** and error\n- Rules: a ticket routed now with the same rulesHash = the Config you see today routed it. Different = the rules or patterns have changed since; the older ones are in n8n's workflow history or the git history of the workflow file\n\n**PASTED_EVIDENCE_PATTERNS**: JavaScript regular expressions, case-sensitive, matched line by line (`^` is the start of a line). In the JSON, `\\\\` stands for one backslash. A pattern that matches too much sends a short ticket to the current flow; one that misses sends it to a public data request.\n\n**ROUTE_PUBLIC_INSTRUCTION** names reply rule 5, cmk-data-gathering and NO_REPLY from the skills: change it if the skills rename them. Empty = no instruction, so the route `public` then changes nothing but the note.\n\n**A new condition**: compute its fact in `facts` and add a line to `CONDITIONS` at the top of Route Ticket. Only facts the workflow counts, never a judgment of the model.\n\n**Tested** (2026-12-11, n8n 2.6.4, stand-ins for Jira and the model): a short description without files or pasted evidence → public data request with the instruction; a long description, an attachment, a pasted stack trace → current flow; dry-run and off → the flow as before; an unknown condition → internal comment, `taa-needs-agent`, the error in the note; on the route `public`: a hand-off and a failed check → nothing posted, REPLY_PUBLICLY = false → internal comment; a rule with the route `agent` → internal comment.",
+        "content": "## Routing: a public data request for unclear tickets\n**Route Ticket** (after Should Reply?) decides from facts it counts, never from the model, how the reply goes out. Config: `ROUTING_MODE`, `ROUTING_RULES`, `PASTED_EVIDENCE_PATTERNS`, `ROUTE_PUBLIC_INSTRUCTION`, `ROUTE_PUBLIC_STATUS`.\n\n**Facts**\n- `attachments`: the reporter's files on the ticket, also those too large to read. Files of other users do not count\n- `descriptionChars`: the description's characters without Jira markup (`{code}`, `{noformat}`, `{quote}`, `{panel}`, `{color}`, `{anchor}` tags, embedded images, link targets, heading marks), white space collapsed. Greetings and signatures count; the title does not\n- `pastedEvidence`: the names of the PASTED_EVIDENCE_PATTERNS that match the description or a reporter comment the model reads (MAX_COMMENTS)\n\n**Rules** (`ROUTING_RULES`, a JSON list), for example\n`{ \"rule\": \"short, nothing attached or pasted\", \"attachments\": \"none\", \"pastedEvidence\": false, \"descriptionShorterThan\": 200, \"route\": \"public\" }`\n- Checked from top to bottom. The first rule whose conditions all hold decides; the rules after it are not checked\n- `\"off\": true` skips a rule; its conditions are not checked\n- A rule without conditions matches every ticket: put it last, as the catch-all\n- No rule matches: the current flow\n\n| Condition | Values | Holds when |\n|---|---|---|\n| `attachments` | `\"none\"` / `\"some\"` | 0 / at least 1 attachment |\n| `pastedEvidence` | `true` / `false` | a pattern matches / none matches |\n| `descriptionShorterThan` | a number | `descriptionChars` is below it (200 is not below 200) |\n\n| Route | What happens |\n|---|---|\n| `public` | A public data request: the model gets ROUTE_PUBLIC_INSTRUCTION after its hand-off rule; the reply is posted publicly when it passes its checks, and the ticket then moves to the status ROUTE_PUBLIC_STATUS |\n| `current` | The flow as without routing: the skills decide (an answer, a data request or a hand-off) |\n| `agent` | An internal comment and `taa-needs-agent`, as with REPLY_PUBLICLY = false |\n\n| ROUTING_MODE | Rules | Effect | Internal note |\n|---|---|---|---|\n| `off` (or empty) | not read | none: the flow as before | nothing about routing |\n| `dry-run` | checked | none | `Would route: … Not applied: ROUTING_MODE = dry-run.` |\n| `on` | checked | applied | `Routed: …` |\n\n**Always, whatever the rules say**\n- A reply that fails a check (an unchecked link, not in English, …) is never posted: the internal note has it as a draft, and the ticket gets `taa-needs-agent`\n- A hand-off (NO_REPLY) posts nothing, also on the route `public`\n- REPLY_PUBLICLY = false keeps every reply internal\n- A routing error (invalid JSON, an unknown condition, value or route, a pattern that does not compile, an empty list, another ROUTING_MODE) sends the ticket to an agent, and the internal note starts with what is wrong. ROUTING_MODE = off ignores the rules, so a broken list can be switched off\n\n**Internal note**: with ROUTING_MODE on or dry-run, every ticket gets one, and it starts with the routing line, for example\n`Routed: public data request (rule \"short, nothing attached or pasted\", rules 7080bb99). Facts: 0 attachments, 46 characters in the description, no pasted evidence.`\n`rules <fingerprint>` changes when ROUTING_RULES or PASTED_EVIDENCE_PATTERNS change (not for spacing), so an older ticket shows which rules routed it. No label records the route.\n\n**To check how a ticket was routed**\n- Rule: the name in quotes is the `\"rule\"` of an entry in ROUTING_RULES (Config); the facts in the line show why its conditions held\n- Run: Executions → the ticket's execution → **Route Ticket**: its output `routing` has mode, applied, route, rule, facts, **rulesHash** and error\n- Rules: a ticket routed now with the same rulesHash = the Config you see today routed it. Different = the rules or patterns have changed since; the older ones are in n8n's workflow history or the git history of the workflow file\n\n**PASTED_EVIDENCE_PATTERNS**: JavaScript regular expressions, case-sensitive, matched line by line (`^` is the start of a line). In the JSON, `\\\\` stands for one backslash. A pattern that matches too much sends a short ticket to the current flow; one that misses sends it to a public data request.\n\n**ROUTE_PUBLIC_INSTRUCTION** names reply rule 5, cmk-data-gathering and NO_REPLY from the skills: change it if the skills rename them. Empty = no instruction, so the route `public` then changes only the note and the status.\n\n**ROUTE_PUBLIC_STATUS** (for example `Waiting for customer`, the status name as Jira shows it, case ignored): the status a ticket moves to after its public data request is posted. Not after a hand-off, a failed check or with REPLY_PUBLICLY = false, and never on the routes `current` and `agent`. Empty = the status stays. After Add Labels: **Set Status?** → **Get Transitions** (the ticket's status and the transitions it can take) → **Pick Transition** (the one that leads to this status; already in it = nothing to do) → **Set Status**. When no transition leads there (a wrong name, the Jira workflow does not allow it, the bot account lacks the permission Transition Issues), the run fails at Pick Transition and names the statuses the ticket can reach; the reply, the note and the labels are posted by then.\n\n**A new condition**: compute its fact in `facts` and add a line to `CONDITIONS` at the top of Route Ticket. Only facts the workflow counts, never a judgment of the model.\n\n**Tested** (2026-12-11, n8n 2.6.4, stand-ins for Jira and the model): a short description without files or pasted evidence → public data request with the instruction; a long description, an attachment, a pasted stack trace → current flow; dry-run and off → the flow as before; an unknown condition → internal comment, `taa-needs-agent`, the error in the note; on the route `public`: a hand-off and a failed check → nothing posted, REPLY_PUBLICLY = false → internal comment; a rule with the route `agent` → internal comment. ROUTE_PUBLIC_STATUS (2026-12-14, n8n 2.6.4, a stand-in for Jira): the transition that leads to the status is found by name and run; a ticket already in the status is left alone; no transition leads there → the run fails at Pick Transition and names the statuses the ticket can reach; empty → no request to Jira.",
         "height": 1600,
         "width": 1360
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        52768,
-        39936
+        59328,
+        44432
       ],
-      "id": "6f3529b8-689c-46ea-b37c-4790838a9b94",
+      "id": "5ee6b151-b09e-4b47-a1bb-99857349cf81",
       "name": "Note: Routing"
     },
     {
       "parameters": {
-        "content": "## Config: every field and its possible values\n| Field | Values | Meaning |\n|---|---|---|\n| `issueKey` | expression, do not change | The issue from the Jira Automation body `key`; **Manual Test** uses the issue key at the end of the expression (change the test issue there) |\n| `isManual` | expression, do not change | `true` when started by **Manual Test**: no waiting |\n| `JIRA_BASE_URL` | URL | Jira base URL, for example `https://testjira.lan.tribe29.com` |\n| `GITHUB_OWNER`, `GITHUB_REPO` | text | The GitHub repository with the skills |\n| `SKILLS_REF` | tag, branch or commit | Which version of the skills: a tag such as `draft-v0.0.4` for production, `main` for testing |\n| `SKILLS_BUNDLE_PATH` | path | `dist/skills_bundle.json`; do not change |\n| `WERKS_URL` | URL, or empty | Checkmk's werk list, downloaded on every run: `https://download.checkmk.com/all_werks.json`. Use a mirror if n8n cannot reach download.checkmk.com. Empty = no werks (the model cites none). See the note **Werks** |\n| `RELEASES_URL` | URL, or empty | Released Checkmk and appliance versions, read on every run: `https://download.checkmk.com/stable_downloads.json`. A werk fixed in a later version shows whether that version is released. Empty or not reachable: werks are still searched, without that mark; the internal note says so |\n| `KB_URL` | URL, or empty | The Checkmk Knowledge Base, read on every run through the Confluence REST API (no login): `https://checkmk.atlassian.net/wiki/api/v2/spaces/9470121/pages?limit=250&status=current&body-format=atlas_doc_format`. Empty = no KB links (the model gives none). See the note **KB** |\n| `DOCS_URL` | URL, or empty | The Checkmk User Guide: `https://docs.checkmk.com/latest/en/`. Find Docs reads the docs' own search index on every run (latest; master for pages only it has; saas for a Checkmk Cloud customer) and links only pages and sections it checked. Empty = no docs links. See the note **Docs** |\n| `INTEGRATIONS_URL` | URL, or empty | Checkmk's catalog of check plug-ins: `https://checkmk.com/integrations`. Find Integrations reads its index on every run and links only pages it opened and checked. Empty = no catalog links. See the note **Catalog** |\n| `CODE_REPO` | owner/name, or empty | Checkmk's source code on GitHub: `Checkmk/checkmk`. Searched only when no werk fits and the customer's major version is in active maintenance; the places found go only into the internal note, never into the reply. Empty = no code search. See the note **Code** |\n| `LIFECYCLE_URL` | URL, or empty | The support periods: `https://docs.checkmk.com/latest/en/cmk_versions.html#support_periods`, read on every run. Decides whether the code is searched (only in active maintenance), and gives the reply model the status for the lifecycle notice. Empty, or not readable: no code search and no lifecycle notice; the internal note says so |\n| `COMMENT_MODE` | `servicedesk` / any other value, e.g. `plain` | `servicedesk`: Jira Service Management API, public or internal comments. Other: plain Jira API, public comments only; with REPLY_PUBLICLY = false nothing is posted, and the internal note never is |\n| `REPLY_PUBLICLY` | `true` / `false` | `true`: public comment for the customer. `false`: internal comment for an agent |\n| `PUBLIC_REPLY_LABEL` | label, no spaces | Added after a public reply. Default `taa-replied-publicly` |\n| `HANDOFF_LABEL` | label, no spaces | Added when an agent must reply: internal reply, model handoff or failed check. Default `taa-needs-agent` |\n| `MAX_SKILLS` | `0`, `1`, `2`, ... | Topic skills the router may add. Default `3` |\n| `MAX_SKILL_CHARS` | number | Limit on the skills' text in one prompt; skills over it are not loaded. Default `300000`; lower it for models with a small context window |\n| `WAIT_MINUTES` | `0`, `0.1`, `0.5`, `1`, ... | Minutes to wait after the ticket is created, so files added in a first comment are included (`0.1` = 6 seconds). `0` = no wait. Manual Test never waits |\n| `MAX_ATTACHMENT_MB` | `0`, `1`, ... | Larger files are not downloaded. `0` = download nothing. Default `100`, Jira's upload limit (see the `uploadLimit` from `/rest/api/2/attachment/meta`) |\n| `MAX_SDDUMP_MB` | `0`, `15`, `100`, ... | A support diagnostics dump larger than this (the uploaded .tar.gz) is not read: not downloaded, or, if renamed, not unpacked. The internal note lists it under *Needs Checkmk support*; the reply says a Checkmk support engineer reviews it; a public reply gets both `PUBLIC_REPLY_LABEL` and `HANDOFF_LABEL`. Smaller dumps are read and analyzed. `0` = no dump is read; `100` (as MAX_ATTACHMENT_MB) = every dump is. Default `15` |\n| `MAX_IMAGES` | `0`, `1`, ... | Images shown to the model. `0` = none. Default `8` |\n| `MAX_COMMENTS` | `all` / `0` / `1` / `2` / ... | Reporter comments the model sees, oldest first. `all` (or empty) = every one; `0` = description only. Agents' comments are never included |\n| `ROUTING_MODE` | `off` / `dry-run` / `on` | Routing by facts the workflow counts, never by the model (see the note **Routing**). `off` (or empty): no routing, the flow as before. `dry-run`: the internal note says how each ticket would be routed; nothing changes. `on`: applied |\n| `ROUTING_RULES` | JSON list | The rules, checked from top to bottom; the first rule that matches decides; `\"off\": true` skips one. Default: a description under 200 characters with no attachment and no pasted evidence gets a public data request; everything else takes the current flow |\n| `PASTED_EVIDENCE_PATTERNS` | JSON list | `{ \"name\", \"pattern\" }`: regular expressions for evidence pasted as text (code blocks, log lines, agent output, Python stack traces, JSON, XML, Apache, key-value and YAML configuration). `\"off\": true` skips one |\n| `ROUTE_PUBLIC_INSTRUCTION` | text, or empty | Added to the model's instructions for a ticket routed to a public data request: write a data request, no solution, and no NO_REPLY. Empty = nothing added |\n\n**MAX_SDDUMP_MB: what happens**, for a ticket with a 20 MB and a 10 MB dump (sizes as uploaded):\n\n| Value | 20 MB dump | 10 MB dump | Public reply | Internal note | Labels |\n|---|---|---|---|---|---|\n| `0` | not read | not read | answers from the rest; names both dumps for a Checkmk support engineer | *Needs Checkmk support*: both dumps | `taa-replied-publicly`, `taa-needs-agent` |\n| `15` (default) | not read | read and analyzed | analysis from the 10 MB dump; names the 20 MB dump for a Checkmk support engineer | *Needs Checkmk support*: the 20 MB dump | `taa-replied-publicly`, `taa-needs-agent` |\n| `100` | read and analyzed | read and analyzed | analysis from both | nothing about the dumps (only real problems, such as a damaged dump) | `taa-replied-publicly` |\n\nA dump that is not read is never downloaded (`sddump` in its name) or never unpacked (renamed, or inside another archive). With REPLY_PUBLICLY = false the reply is internal and the label is `taa-needs-agent` either way.\n\nA ticket that already has PUBLIC_REPLY_LABEL or HANDOFF_LABEL is skipped. Whatever a limit leaves out is listed in the internal note, with the field's name.\n\nThe skills loaded for every ticket are set in the skills repo (`always_skills` in `package.yml`), not here. Only for a test: add a Config field `ALWAYS_SKILLS` (comma-separated skill names) to override that list in this workflow.",
+        "content": "## Config: every field and its possible values\n| Field | Values | Meaning |\n|---|---|---|\n| `issueKey` | expression, do not change | The issue from the Jira Automation body `key`; **Manual Test** uses the issue key at the end of the expression (change the test issue there) |\n| `isManual` | expression, do not change | `true` when started by **Manual Test**: no waiting |\n| `JIRA_BASE_URL` | URL | Jira base URL, for example `https://testjira.lan.tribe29.com` |\n| `GITHUB_OWNER`, `GITHUB_REPO` | text | The GitHub repository with the skills |\n| `SKILLS_REF` | tag, branch or commit | Which version of the skills: a tag such as `draft-v0.0.4` for production, `main` for testing |\n| `SKILLS_BUNDLE_PATH` | path | `dist/skills_bundle.json`; do not change |\n| `WERKS_URL` | URL, or empty | Checkmk's werk list, downloaded on every run: `https://download.checkmk.com/all_werks.json`. Use a mirror if n8n cannot reach download.checkmk.com. Empty = no werks (the model cites none). See the note **Werks** |\n| `RELEASES_URL` | URL, or empty | Released Checkmk and appliance versions, read on every run: `https://download.checkmk.com/stable_downloads.json`. A werk fixed in a later version shows whether that version is released. Empty or not reachable: werks are still searched, without that mark; the internal note says so |\n| `KB_URL` | URL, or empty | The Checkmk Knowledge Base, read on every run through the Confluence REST API (no login): `https://checkmk.atlassian.net/wiki/api/v2/spaces/9470121/pages?limit=250&status=current&body-format=atlas_doc_format`. Empty = no KB links (the model gives none). See the note **KB** |\n| `DOCS_URL` | URL, or empty | The Checkmk User Guide: `https://docs.checkmk.com/latest/en/`. Find Docs reads the docs' own search index on every run (latest; master for pages only it has; saas for a Checkmk Cloud customer) and links only pages and sections it checked. Empty = no docs links. See the note **Docs** |\n| `INTEGRATIONS_URL` | URL, or empty | Checkmk's catalog of check plug-ins: `https://checkmk.com/integrations`. Find Integrations reads its index on every run and links only pages it opened and checked. Empty = no catalog links. See the note **Catalog** |\n| `CODE_REPO` | owner/name, or empty | Checkmk's source code on GitHub: `Checkmk/checkmk`. Searched only when no werk fits and the customer's major version is in active maintenance; the places found go only into the internal note, never into the reply. Empty = no code search. See the note **Code** |\n| `LIFECYCLE_URL` | URL, or empty | The support periods: `https://docs.checkmk.com/latest/en/cmk_versions.html#support_periods`, read on every run. Decides whether the code is searched (only in active maintenance), and gives the reply model the status for the lifecycle notice. Empty, or not readable: no code search and no lifecycle notice; the internal note says so |\n| `COMMENT_MODE` | `servicedesk` / any other value, e.g. `plain` | `servicedesk`: Jira Service Management API, public or internal comments. Other: plain Jira API, public comments only; with REPLY_PUBLICLY = false nothing is posted, and the internal note never is |\n| `REPLY_PUBLICLY` | `true` / `false` | `true`: public comment for the customer. `false`: internal comment for an agent |\n| `PUBLIC_REPLY_LABEL` | label, no spaces | Added after a public reply. Default `taa-replied-publicly` |\n| `HANDOFF_LABEL` | label, no spaces | Added when an agent must reply: internal reply, model handoff or failed check. Default `taa-needs-agent` |\n| `MAX_SKILLS` | `0`, `1`, `2`, ... | Topic skills the router may add. Default `3` |\n| `MAX_SKILL_CHARS` | number | Limit on the skills' text in one prompt; skills over it are not loaded. Default `300000`; lower it for models with a small context window |\n| `WAIT_MINUTES` | `0`, `0.1`, `0.5`, `1`, ... | Minutes to wait after the ticket is created, so files added in a first comment are included (`0.1` = 6 seconds). `0` = no wait. Manual Test never waits |\n| `MAX_ATTACHMENT_MB` | `0`, `1`, ... | Larger files are not downloaded. `0` = download nothing. Default `100`, Jira's upload limit (see the `uploadLimit` from `/rest/api/2/attachment/meta`) |\n| `MAX_SDDUMP_MB` | `0`, `15`, `100`, ... | A support diagnostics dump larger than this (the uploaded .tar.gz) is not read: not downloaded, or, if renamed, not unpacked. The internal note lists it under *Needs Checkmk support*; the reply says a Checkmk support engineer reviews it; a public reply gets both `PUBLIC_REPLY_LABEL` and `HANDOFF_LABEL`. Smaller dumps are read and analyzed. `0` = no dump is read; `100` (as MAX_ATTACHMENT_MB) = every dump is. Default `15` |\n| `MAX_IMAGES` | `0`, `1`, ... | Images shown to the model. `0` = none. Default `8` |\n| `MAX_COMMENTS` | `all` / `0` / `1` / `2` / ... | Reporter comments the model sees, oldest first. `all` (or empty) = every one; `0` = description only. Agents' comments are never included |\n| `ROUTING_MODE` | `off` / `dry-run` / `on` | Routing by facts the workflow counts, never by the model (see the note **Routing**). `off` (or empty): no routing, the flow as before. `dry-run`: the internal note says how each ticket would be routed; nothing changes. `on`: applied |\n| `ROUTING_RULES` | JSON list | The rules, checked from top to bottom; the first rule that matches decides; `\"off\": true` skips one. Default: a description under 200 characters with no attachment and no pasted evidence gets a public data request; everything else takes the current flow |\n| `PASTED_EVIDENCE_PATTERNS` | JSON list | `{ \"name\", \"pattern\" }`: regular expressions for evidence pasted as text (code blocks, log lines, agent output, Python stack traces, JSON, XML, Apache, key-value and YAML configuration). `\"off\": true` skips one |\n| `ROUTE_PUBLIC_INSTRUCTION` | text, or empty | Added to the model's instructions for a ticket routed to a public data request: write a data request, no solution, and no NO_REPLY. Empty = nothing added |\n| `ROUTE_PUBLIC_STATUS` | status name, or empty | The status a ticket moves to after its public data request is posted, for example `Waiting for customer` (as Jira shows it; case ignored). Empty = the status stays. See the note **Routing** |\n\n**MAX_SDDUMP_MB: what happens**, for a ticket with a 20 MB and a 10 MB dump (sizes as uploaded):\n\n| Value | 20 MB dump | 10 MB dump | Public reply | Internal note | Labels |\n|---|---|---|---|---|---|\n| `0` | not read | not read | answers from the rest; names both dumps for a Checkmk support engineer | *Needs Checkmk support*: both dumps | `taa-replied-publicly`, `taa-needs-agent` |\n| `15` (default) | not read | read and analyzed | analysis from the 10 MB dump; names the 20 MB dump for a Checkmk support engineer | *Needs Checkmk support*: the 20 MB dump | `taa-replied-publicly`, `taa-needs-agent` |\n| `100` | read and analyzed | read and analyzed | analysis from both | nothing about the dumps (only real problems, such as a damaged dump) | `taa-replied-publicly` |\n\nA dump that is not read is never downloaded (`sddump` in its name) or never unpacked (renamed, or inside another archive). With REPLY_PUBLICLY = false the reply is internal and the label is `taa-needs-agent` either way.\n\nA ticket that already has PUBLIC_REPLY_LABEL or HANDOFF_LABEL is skipped. Whatever a limit leaves out is listed in the internal note, with the field's name.\n\nThe skills loaded for every ticket are set in the skills repo (`always_skills` in `package.yml`), not here. Only for a test: add a Config field `ALWAYS_SKILLS` (comma-separated skill names) to override that list in this workflow.",
         "height": 1480,
         "width": 1360,
         "color": 7
@@ -1059,10 +1162,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        52768,
-        37424
+        59328,
+        41920
       ],
-      "id": "6bb90658-9492-48ce-9dff-1b079ade1dc4",
+      "id": "7d8b89e5-999f-4fda-9633-a09598d135b5",
       "name": "Note: Config values"
     },
     {
@@ -1074,10 +1177,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        54192,
-        38944
+        60752,
+        43440
       ],
-      "id": "ecca10a3-03da-43e3-9ed7-342a3fc4fab9",
+      "id": "1265d00a-efde-4ec1-9738-f54e8aff8e94",
       "name": "Note: Attachments and skills"
     },
     {
@@ -1086,13 +1189,13 @@
         "height": 1220,
         "width": 1180
       },
-      "id": "077eb5fc-d911-49d3-82cf-ddb67e46666a",
+      "id": "1d0fc5d6-3237-4104-aa0c-f90b7ae3aff4",
       "name": "Note: Fixed limits",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        54192,
-        37696
+        60752,
+        42192
       ]
     },
     {
@@ -1101,13 +1204,13 @@
         "height": 1180,
         "width": 1840
       },
-      "id": "32f73e1f-c76d-4306-9bda-d77195244581",
+      "id": "8864c7e0-82df-4b3e-815e-f295a84bfe25",
       "name": "Note: Read Attachments",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        54192,
-        39936
+        60752,
+        44432
       ]
     },
     {
@@ -1117,10 +1220,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        57040,
-        39504
+        63600,
+        44000
       ],
-      "id": "9aaba6c3-c60b-421d-b925-0d22885333ef",
+      "id": "433a2252-598a-4753-9afe-7e04ef518a95",
       "name": "Find Code",
       "onError": "continueRegularOutput"
     },
@@ -1153,10 +1256,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        57264,
-        39504
+        63824,
+        44000
       ],
-      "id": "591ed43c-a53d-49d3-9570-7dbabd4ef09d",
+      "id": "c435676d-483e-4811-a4ac-dc1d87520db4",
       "name": "Search Code?"
     },
     {
@@ -1168,10 +1271,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        57488,
-        39328
+        64048,
+        43824
       ],
-      "id": "0918434b-2a94-479c-a66f-fee92076624b",
+      "id": "f1bac84d-0a7f-4642-9776-54d3cce175d9",
       "name": "Pick Code Files",
       "retryOnFail": true,
       "maxTries": 2,
@@ -1184,10 +1287,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        57712,
-        39328
+        64272,
+        43824
       ],
-      "id": "1976a73b-4575-4931-90e7-a1924840288e",
+      "id": "d1607e98-a07f-43a9-b059-fa742d19108c",
       "name": "Read Code",
       "onError": "continueRegularOutput"
     },
@@ -1200,10 +1303,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        57936,
-        39328
+        64496,
+        43824
       ],
-      "id": "084b256a-cbd7-41a1-b3ed-3f4553e0cb6d",
+      "id": "835d418c-62b1-4be0-a86e-68b987653c28",
       "name": "Pick Code",
       "retryOnFail": true,
       "maxTries": 2,
@@ -1218,10 +1321,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        61232,
-        39936
+        67792,
+        44432
       ],
-      "id": "63130187-4cf4-41ea-8388-08346dd34b5f",
+      "id": "ec69046e-deaa-4cc6-8e8f-93e3167913f4",
       "name": "Note: Code"
     },
     {
@@ -1231,10 +1334,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        56176,
-        39792
+        62736,
+        44288
       ],
-      "id": "cf8e7e88-92f4-4a3f-9b7a-69a838e47bab",
+      "id": "bd9a3337-7a52-44e3-9fdc-8af287d4ac2e",
       "name": "Find Integrations"
     },
     {
@@ -1246,10 +1349,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        62512,
-        39936
+        69072,
+        44432
       ],
-      "id": "63c3b8e6-ed14-483a-9f63-0c668858cb34",
+      "id": "e160794b-80ee-4b36-bb12-826cf927b85c",
       "name": "Note: Catalog"
     },
     {
@@ -1261,21 +1364,16 @@
       },
       "type": "n8n-nodes-base.stickyNote",
       "position": [
-        58976,
-        44368
+        58192,
+        43936
       ],
       "typeVersion": 1,
-      "id": "e69f661e-4af1-4759-ba68-b480d38d02fe",
+      "id": "32912a35-f2a0-4eeb-a69d-e465da03467e",
       "name": "Sticky Note"
     }
   ],
   "pinData": {},
   "connections": {
-    "Jira Automation": {
-      "main": [
-        []
-      ]
-    },
     "Config": {
       "main": [
         [
@@ -1539,6 +1637,50 @@
         ]
       ]
     },
+    "Add Labels": {
+      "main": [
+        [
+          {
+            "node": "Set Status?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Status?": {
+      "main": [
+        [
+          {
+            "node": "Get Transitions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Transitions": {
+      "main": [
+        [
+          {
+            "node": "Pick Transition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Transition": {
+      "main": [
+        [
+          {
+            "node": "Set Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Vertex Router Model": {
       "ai_languageModel": [
         [
@@ -1771,7 +1913,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "f356e689-736f-4105-8b57-7f3d4d6c873d",
+  "versionId": "3f8f5710-a5db-42d6-a98b-97088fea3bc0",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "3a1af9d9dd7dbde551223375b01a2dddfdad8c97bb70379f044ac1a5423e2cbf"

@@ -85,7 +85,7 @@ names `checkmk-troubleshoot-auto-assist` and a hash; the same hash as in a ticke
 
 The workflow answers **new tickets only**: one reply per ticket. Later comments from the customer are not answered.
 
-**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Route Ticket → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → four lookups side by side (Fetch Releases → Fetch Werks → Find Werks; Fetch KB → Find KB; Find Docs; Find Integrations) → Merge References → Build Pick Prompt → Pick References → Find Code → Search Code? → (only when it searches: Pick Code Files → Read Code → Pick Code) → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels.
+**Flow:** Jira Automation → Config → Wait for Attachments → Get Issue → Normalize Ticket → Should Reply? → Route Ticket → Has Attachments? → Split Attachments → Download Attachment → Read Attachments → Fetch Skills Bundle → Build Router Prompt → Skill Router → four lookups side by side (Fetch Releases → Fetch Werks → Find Werks; Fetch KB → Find KB; Find Docs; Find Integrations) → Merge References → Build Pick Prompt → Pick References → Find Code → Search Code? → (only when it searches: Pick Code Files → Read Code → Pick Code) → Assemble Skill Context → Write Reply → Format Reply → Post Reply? → Post Reply → Post Note? → Post Note → Add Labels → Set Status? → (only after a public data request was posted: Get Transitions → Pick Transition → Set Status).
 
 **Config node.** Every setting of the workflow is here; a note next to the node lists the same values.
 
@@ -119,8 +119,9 @@ The workflow answers **new tickets only**: one reply per ticket. Later comments 
 | `ROUTING_RULES` | JSON list | The rules, checked from top to bottom; the first rule that matches decides; `"off": true` skips one. Default: a description under 200 characters with no attachment and no pasted evidence gets a public data request; everything else takes the current flow. See *Routing* |
 | `PASTED_EVIDENCE_PATTERNS` | JSON list | `{ "name", "pattern" }`: regular expressions for evidence pasted as text, such as log lines, stack traces, JSON or configuration. `"off": true` skips one. See *Routing* |
 | `ROUTE_PUBLIC_INSTRUCTION` | text, or empty | Added to the model's instructions for a ticket routed to a public data request: write a data request, no solution, and no `NO_REPLY`. Empty = nothing added. See *Routing* |
+| `ROUTE_PUBLIC_STATUS` | status name, or empty | The status a ticket moves to after its public data request is posted, for example `Waiting for customer` (as Jira shows it; case ignored). Empty = the status stays. See *Routing* |
 
-**Reply, note and labels.** **Format Reply** checks the reply, converts it for Jira and outputs `postReply` (post the reply or not), `postNote` (post the internal note or not, see *Internal note*), `labels` (which labels to add) and `problems` (why the reply was not posted). Then **Post Reply?** → **Post Reply** → **Post Note?** → **Post Note** → **Add Labels**; a false branch skips the next node. Add Labels always runs, so every processed ticket gets a label.
+**Reply, note and labels.** **Format Reply** checks the reply, converts it for Jira and outputs `postReply` (post the reply or not), `postNote` (post the internal note or not, see *Internal note*), `labels` (which labels to add), `statusTarget` (the status to move the ticket to, or empty) and `problems` (why the reply was not posted). Then **Post Reply?** → **Post Reply** → **Post Note?** → **Post Note** → **Add Labels**; a false branch skips the next node. Add Labels always runs, so every processed ticket gets a label. Then **Set Status?** → **Get Transitions** → **Pick Transition** → **Set Status** move a ticket whose public data request was posted to `ROUTE_PUBLIC_STATUS` (see *Routing*).
 
 | Reply | `REPLY_PUBLICLY = true` | `REPLY_PUBLICLY = false` |
 |---|---|---|
@@ -141,7 +142,7 @@ To test, set `REPLY_PUBLICLY = false`: replies arrive as internal comments. Remo
 |---|---|
 | Jira Automation | n8n *Header Auth* credential: a header name and a long random value, the same as in the Automation rule |
 | Get Issue | Jira Server/DC PAT |
-| Download Attachment, Post Reply, Post Note, Add Labels | HTTP Bearer Auth with a Jira PAT (the bot account; it must be an agent on the service desk) |
+| Download Attachment, Post Reply, Post Note, Add Labels, Get Transitions, Set Status | HTTP Bearer Auth with a Jira PAT (the bot account; it must be an agent on the service desk, and for Set Status have the permission Transition Issues) |
 | Fetch Skills Bundle | n8n *GitHub API* credential with a fine-grained token: read-only *Contents* on the skills repo |
 | Vertex Router Model, Vertex Pick Model, Vertex Answer Model | The credential of the LLM vendor you chose for each node |
 
@@ -191,7 +192,7 @@ The n8n host must be able to reach `api.github.com`, `download.checkmk.com` for 
 
 | Route | What happens |
 |---|---|
-| `public` | A public data request: the model gets `ROUTE_PUBLIC_INSTRUCTION` after its hand-off rule. The reply is posted publicly when it passes its checks |
+| `public` | A public data request: the model gets `ROUTE_PUBLIC_INSTRUCTION` after its hand-off rule. The reply is posted publicly when it passes its checks, and the ticket then moves to the status `ROUTE_PUBLIC_STATUS` |
 | `current` | The flow as without routing: the skills decide (an answer, a data request or a hand-off) |
 | `agent` | An internal comment and `HANDOFF_LABEL`, as with `REPLY_PUBLICLY = false` |
 
@@ -216,7 +217,9 @@ The n8n host must be able to reach `api.github.com`, `download.checkmk.com` for 
 
 **`PASTED_EVIDENCE_PATTERNS`** (`{ "name", "pattern" }`; `"off": true` skips one) are JavaScript regular expressions, case-sensitive, matched line by line (`^` is the start of a line). In the JSON, `\\` stands for one backslash. The default list catches code blocks, Checkmk log lines (`2026-12-09 04:58:08,123 [20] …`), other timestamped log lines, syslog lines, agent output (`<<<…>>>`), Python stack traces and exceptions, JSON, XML, Apache configuration, key-value configuration (an INI section, or three `key = value` lines) and YAML. Plain prose, times in prose, "Error: …" and signature lines such as `Phone: …` do not match. A pattern that matches too much sends a short ticket to the current flow; one that misses sends it to a public data request.
 
-**`ROUTE_PUBLIC_INSTRUCTION`** names reply rule 5, cmk-data-gathering and `NO_REPLY` from the skills: change it if the skills rename them. Empty: nothing is added, and the route `public` changes nothing but the note.
+**`ROUTE_PUBLIC_INSTRUCTION`** names reply rule 5, cmk-data-gathering and `NO_REPLY` from the skills: change it if the skills rename them. Empty: nothing is added, and the route `public` changes only the note and the status.
+
+**`ROUTE_PUBLIC_STATUS`** (for example `Waiting for customer`, the status name as Jira shows it, case ignored) is the status a ticket moves to after its public data request is posted: not after a hand-off, a failed check or with `REPLY_PUBLICLY = false`, and never on the routes `current` and `agent`. Empty: the status stays. After **Add Labels**, **Set Status?** → **Get Transitions** (the ticket's status and the transitions it can take) → **Pick Transition** (the one that leads to this status; a ticket already in it is left alone) → **Set Status**. When no transition leads there (a wrong name, the Jira workflow does not allow it, the bot account lacks the permission Transition Issues), the run fails at Pick Transition, and its error names the statuses the ticket can reach; the reply, the internal note and the labels are posted by then.
 
 **A new condition**, for example on the platform or the priority: compute its fact in `facts` and add one line to `CONDITIONS` at the top of Route Ticket. Only facts the workflow counts belong there, never a judgment of the model.
 
