@@ -210,7 +210,7 @@
             {
               "id": "935c45da-eb90-4a4a-b393-21eadd79bb2f",
               "name": "ROUTING_RULES",
-              "value": "[\n  { \"rule\": \"short, nothing attached or pasted\", \"attachments\": \"none\", \"pastedEvidence\": false, \"descriptionShorterThan\": 200, \"route\": \"public\" },\n  { \"rule\": \"everything else\", \"route\": \"current\" }\n]",
+              "value": "[\n  { \"rule\": \"short, nothing attached or pasted\", \"attachments\": \"none\", \"pastedEvidence\": false, \"descriptionShorterThan\": 200, \"route\": \"public\" },\n  { \"rule\": \"everything else, internal for now\", \"route\": \"agent\" }\n]",
               "type": "string"
             },
             {
@@ -1251,6 +1251,22 @@
       ],
       "id": "63c3b8e6-ed14-483a-9f63-0c668858cb34",
       "name": "Note: Catalog"
+    },
+    {
+      "parameters": {
+        "content": "## Temporary: replies internal, except routing rule 1\n**Since 2026-12-14.** \nOnly tickets that match rule 1 (\"short, nothing attached or pasted\": no attachment, no pasted evidence, description under 200 characters) get a public reply. \nEvery other ticket gets its reply as an internal comment and the label `taa-needs-agent`.\n\n**Change:** Config → `ROUTING_RULES`, second rule\n- Before: `{ \"rule\": \"everything else\", \"route\": \"current\" }`\n- Now: `{ \"rule\": \"everything else, internal for now\", \"route\": \"agent\" }`\n\n**Rollback:** put the second rule back to the \"Before\" line. Leave everything else as it is.\n\n**Check:** the internal note on a ticket says `Routed: agent (rule \"everything else, internal for now\", …)` while this change is on, \nand `Routed: current flow (rule \"everything else\", …)` after the rollback.",
+        "height": 272,
+        "width": 1072,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        58976,
+        44368
+      ],
+      "typeVersion": 1,
+      "id": "e69f661e-4af1-4759-ba68-b480d38d02fe",
+      "name": "Sticky Note"
     }
   ],
   "pinData": {},
